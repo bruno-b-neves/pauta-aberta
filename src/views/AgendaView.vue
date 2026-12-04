@@ -30,18 +30,6 @@ const situacoes = ref([]);
 const carregando = ref(true);
 const mensagemErro = ref('');
 
-listarSituacoesEvento()
-    .then((resultado) => {
-        situacoes.value = resultado;
-    })
-    .catch((erro) => {
-        console.error('Falha ao consultar situações:', erro);
-        mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
-    })
-    .finally(() => {
-        carregando.value = false;
-    });
-
 const carregarSituacoes = () => {
     carregando.value = true;
     mensagemErro.value = '';
@@ -51,6 +39,7 @@ const carregarSituacoes = () => {
             situacoes.value = resultado;
         })
         .catch(erro => {
+            console.error('Falha ao consultar situações:', erro);
             mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
         })
         .finally(() => {
