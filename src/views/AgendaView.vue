@@ -3,7 +3,13 @@
         <h1>Encontre um evento público</h1>
         <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
 
-        <ul>
+        <template v-if="carregando" role="status">
+            <p>Carregando...</p>
+        </template>
+        <template v-else-if="mensagemErro" role="alert">
+            <p>{{ mensagemErro }}</p>
+        </template>
+        <ul v-else>
             <li v-for="situacao in situacoes" :key="situacao.cod">
                 {{ situacao.cod }} - {{ situacao.nome }}
             </li>
@@ -16,6 +22,8 @@ import { ref } from 'vue';
 import { listarSituacoesEvento } from '@/services/camara';
 
 const situacoes = ref([]);
+const carregando = ref(true);
+const mensagemErro = ref('');
 
 listarSituacoesEvento()
     .then((resultado) => {
@@ -23,6 +31,10 @@ listarSituacoesEvento()
     })
     .catch((erro) => {
         console.error('Falha ao consultar situações:', erro);
+        mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
+    })
+    .finally(() => {
+        carregando.value = false;
     });
 </script>
 
