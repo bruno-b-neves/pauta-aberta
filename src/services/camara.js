@@ -1,7 +1,7 @@
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 
 export async function listarSituacoesEvento() {
-    const response = await fetch(`${BASE_URL}/referencias/situacoesEventos`, {
+    const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
         headers: {
             Accept: "application/json",
         },
