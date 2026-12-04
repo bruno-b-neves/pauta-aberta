@@ -14,11 +14,6 @@
         <p v-else-if="situacoes.length === 0" role="status">
             Nenhuma situação disponível.
         </p>
-        <ul v-else>
-            <li v-for="situacao in situacoes" :key="situacao.cod">
-                {{ situacao.cod }} - {{ situacao.nome }}
-            </li>
-        </ul>
 
         <form @submit.prevent="aplicarFiltros">
             <label for="data-inicio">Data Inicial</label>
@@ -123,17 +118,18 @@ carregarSituacoes();
         font-size: 0.875rem;
         font-weight: 400;
         line-height: 1.25rem;
-        color: var(--text-gray);
+        color: var(--text-secondary);
     }
 
     form input, form select, form button {
         min-height: 3rem;
         border-radius: 8px;
+        font: inherit;
     }
 
     form input, form select {
         padding: var(--space-8);
-        border-color: var(--border-gray);
+        border: 1px solid var(--color-gray);
     }
 
     form button {
