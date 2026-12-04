@@ -11,7 +11,7 @@
       </nav>
     </div>
   </header>
-  <main class="main-content">
+  <main class="container main-content">
     <RouterView />
   </main>
 </template>
@@ -19,10 +19,12 @@
 <style scoped>
   .site-header {
     background-color: var(--color-white);
-    height: 100%;
     display: flex;
     align-items: center;
     justify-content: start;
+
+    gap: var(--space-16);
+    padding-block: var(--space-16);
   }
 
   .header-content {
@@ -32,6 +34,10 @@
     align-items: start;
   }
 
+  .main-content {
+    padding-block: var(--space-24);
+  }
+
   nav {
     display: flex;
     flex-direction: column;
@@ -39,27 +45,7 @@
     gap: var(--space-16);
   }
 
-  @media (min-width: 1024px) {
-    .site-header {
-      height: 60px;
-    }
-
-    .header-content {
-      flex-direction: row;
-      align-items: center;
-    }
-
-    nav {
-      flex-wrap: wrap;
-      flex-direction: row;
-    }
-
-    .main-content {
-      padding: var(--space-24) 0;
-    }
-  }
-
-  header a, nav a {
+    header a, nav a {
     text-decoration: none;
     color: var(--text-gray-dark);
   }
@@ -70,4 +56,15 @@
     color: var(--text-dark);
   }
 
+  @media (min-width: 1024px) {
+    .header-content {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    nav {
+      flex-wrap: wrap;
+      flex-direction: row;
+    }
+  }
 </style>
