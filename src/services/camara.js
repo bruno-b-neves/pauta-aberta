@@ -79,3 +79,33 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
         links: data.links,
     };
 }
+
+export async function obterEvento(id) {
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error('ID de evento inválido.');
+    }
+
+    const response = await fetch(`${BASE_URL}/eventos/${id}`, {
+        headers: {
+            Accept: "application/json",
+        },
+        credentials: "omit",
+    });
+
+    if (response.status === 404) {
+        throw new Error(`Evento não encontrado.`);
+    }
+
+    if (!response.ok) {
+        throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (!data || typeof data.dados !== 'object' || data.dados === null) {
+        throw new Error('A API retornou o detalhe do evento em um formato inesperado.');
+    }
+
+    return data.dados;
+}
