@@ -103,7 +103,12 @@ export async function obterEvento(id) {
 
     const data = await response.json();
 
-    if (!data || typeof data.dados !== 'object' || data.dados === null) {
+    if (
+        !data ||
+        data.dados === null ||
+        typeof data.dados !== 'object' ||
+        Array.isArray(data.dados)
+    ) {
         throw new Error('A API retornou o detalhe do evento em um formato inesperado.');
     }
 
