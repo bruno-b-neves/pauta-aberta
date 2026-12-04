@@ -6,7 +6,11 @@
 </template>
 
 <script setup>
+import { listarSituacoesEvento } from '@/services/camara';
 
+listarSituacoesEvento().then((res) => {
+    console.log('A função listarSituacoesEvento foi chamada.');
+});
 </script>
 
 <style scoped>
