@@ -24,7 +24,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { listarSituacoesEvento } from '@/services/camara';
+import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -46,6 +46,17 @@ const carregarSituacoes = () => {
             carregando.value = false;
         })
 };
+
+listarEventos({
+    dataInicio: '2026-12-04',
+    dataFim: '2026-12-10',
+})
+    .then(resultado => {
+        console.log('Eventos encontrados:', resultado);
+    })
+    .catch(erro => {
+        console.error('Falha ao consultar eventos:', erro);
+    });
 
 carregarSituacoes();
 </script>

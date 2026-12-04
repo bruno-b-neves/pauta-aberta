@@ -40,3 +40,38 @@ export async function listarSituacoesEvento() {
         };
     });
 }
+
+export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
+    const url = new URL(`${BASE_URL}/eventos`);
+
+    url.search = new URLSearchParams({
+        dataInicio,
+        dataFim,
+        pagina: String(pagina),
+        itens: '10',
+        ordem: 'ASC',
+        ordenarPor: 'dataHoraInicio',
+    });
+
+    const response = await fetch(url, {
+        headers: {
+            Accept: "application/json",
+        },
+        credentials: "omit",
+    });
+
+    if (!response.ok) {
+        throw new Error(`Erro ao listar eventos: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (!data || !Array.isArray(data.dados)) {
+        throw new Error('A API retornou eventos em um formato inesperado.');
+    }
+
+    return {
+        dados: data.dados,
+        links: data.links,
+    };
+}
