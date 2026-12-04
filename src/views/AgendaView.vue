@@ -53,14 +53,15 @@
 <script setup>
 import { ref } from 'vue';
 import { listarSituacoesEvento, listarEventos, obterEvento } from '@/services/camara';
-import { validarPeriodo } from '@/utils/datas';
+import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
 
 const situacoes = ref([]);
 const carregando = ref(true);
 const mensagemErro = ref('');
 
-const dataInicio = ref('');
-const dataFim = ref('');
+const periodoInicial = criarPeriodoInicial();
+const dataInicio = ref(periodoInicial.dataInicio);
+const dataFim = ref(periodoInicial.dataFim);
 const codSituacao = ref('');
 
 const erroPeriodo = ref('');
