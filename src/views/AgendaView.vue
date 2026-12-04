@@ -2,15 +2,24 @@
     <section>
         <h1>Encontre um evento público</h1>
         <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
+
+        <ul>
+            <li v-for="situacao in situacoes" :key="situacao.cod">
+                {{ situacao.cod }} - {{ situacao.nome }}
+            </li>
+        </ul>
     </section>
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import { listarSituacoesEvento } from '@/services/camara';
 
+const situacoes = ref([]);
+
 listarSituacoesEvento()
-    .then((situacoes) => {
-        console.log('Situações de evento:', situacoes);
+    .then((resultado) => {
+        situacoes.value = resultado;
     })
     .catch((erro) => {
         console.error('Falha ao consultar situações:', erro);

@@ -19,12 +19,19 @@ export async function listarSituacoesEvento() {
     }
 
     return data.dados.map((item) => {
+
         if (!item || typeof item !== 'object') {
-            throw new Error(`A API retornou uma situação com dados inesperados: ${JSON.stringify(item)}`);
+            throw new Error(`
+                A API retornou uma situação com dados inesperados: ${JSON.stringify(item)}
+            `);
         } else if (typeof item.cod !== 'string' || item.cod.trim() === '') {
-            throw new Error(`A API retornou uma situação com código inválido: ${item.cod}`);
+            throw new Error(`
+                A API retornou uma situação com código inválido: ${item.cod}`
+            );
         } else if (typeof item.nome !== 'string' || item.nome.trim() === '') {
-            throw new Error(`A API retornou uma situação com nome inválido: ${item.nome}`);
+            throw new Error(`
+                A API retornou uma situação com nome inválido: ${item.nome}`
+            );
         }
 
         return {
