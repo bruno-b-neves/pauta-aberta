@@ -12,8 +12,8 @@ export async function listarSituacoesEvento() {
         throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
     }
 
-    // const data = await response.json();
-    const data = { dados: null }; // Simulando uma resposta inesperada para teste
+    const data = await response.json();
+    // const data = { dados: null }; // Simulando uma resposta inesperada para teste
 
     if (!data || !Array.isArray(data.dados)) {
         throw new Error('A API retornou situações em um formato inesperado.');
