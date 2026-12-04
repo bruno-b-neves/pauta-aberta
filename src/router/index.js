@@ -13,7 +13,7 @@ const router = createRouter({
       component: () => import('../views/AgendaView.vue')
     },
     {
-      path: '/evento/:id',
+      path: '/eventos/:id',
       name: 'EventoDetalhe',
       component: () => import('../views/EventoDetalheView.vue'),
     },
@@ -23,7 +23,7 @@ const router = createRouter({
       component: () => import('../views/SalvosView.vue'),
     },
     {
-      path: '/sobre-dados',
+      path: '/sobre-os-dados',
       name: 'SobreDados',
       component: () => import('../views/SobreDadosView.vue'),
     },
