@@ -8,6 +8,8 @@
         </p>
         <p v-else-if="mensagemErro" role="alert">
             {{ mensagemErro }}
+
+            <button @click="carregarSituacoes">Tentar novamente</button>
         </p>
         <p v-else-if="situacoes.length === 0" role="status">
             Nenhuma situação disponível.
@@ -39,6 +41,24 @@ listarSituacoesEvento()
     .finally(() => {
         carregando.value = false;
     });
+
+const carregarSituacoes = () => {
+    carregando.value = true;
+    mensagemErro.value = '';
+
+    listarSituacoesEvento()
+        .then(resultado => {
+            situacoes.value = resultado;
+        })
+        .catch(erro => {
+            mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
+        })
+        .finally(() => {
+            carregando.value = false;
+        })
+};
+
+carregarSituacoes();
 </script>
 
 <style scoped>
