@@ -29,6 +29,8 @@
                 id="data-fim"
                 v-model="dataFim"
                 type="date"
+                :aria-invalid="Boolean(erroPeriodo)"
+                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
             />
             <label for="cod-situacao">Situação</label>
             <select
@@ -149,5 +151,10 @@ carregarSituacoes();
         color: var(--color-white);
         font-weight: 400;
         border: none;
+    }
+
+    form p#erro-periodo {
+        color: rgb(212, 29, 29);
+        font-size: 0.875rem;
     }
 </style>
