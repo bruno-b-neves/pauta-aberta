@@ -35,4 +35,25 @@ export function validarPeriodo(dataInicio, dataFim) {
     }
 
     return '';
+};
+
+export function criarPeriodoInicial(agora = new Date()) {
+    const partes = new Intl.DateTimeFormat('pt-BR', {
+        timeZone: 'America/Sao_Paulo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    }).formatToParts(agora);
+
+    const obterParte = tipo => partes.find(parte => parte.type === tipo).value;
+
+    const dataInicio = `${obterParte('year')}-${obterParte('month')}-${obterParte('day')}`;
+
+    const fim = new Date(converterDataParaUTC(dataInicio));
+    fim.setUTCDate(fim.getUTCDate() + 6);
+
+    return {
+        dataInicio,
+        dataFim: fim.toISOString().slice(0, 10),
+    }
 }
