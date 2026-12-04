@@ -19,6 +19,32 @@
                 {{ situacao.cod }} - {{ situacao.nome }}
             </li>
         </ul>
+
+        <form @submit.prevent="aplicarFiltros">
+            <label for="data-inicio">Data Inicial</label>
+            <input
+                id="data-inicio"
+                v-model="dataInicio"
+                type="date"
+            />
+            <label for="data-fim">Data Final</label>
+            <input
+                id="data-fim"
+                v-model="dataFim"
+                type="date"
+            />
+            <label for="cod-situacao">Situação</label>
+            <select
+                id="cod-situacao"
+                v-model="codSituacao"
+            >
+                <option value="">Todos</option>
+                <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
+                    {{ situacao.nome }}
+                </option>
+            </select>
+            <button>Aplicar Filtros</button>
+        </form>
     </section>
 </template>
 
@@ -29,6 +55,10 @@ import { listarSituacoesEvento, listarEventos, obterEvento } from '@/services/ca
 const situacoes = ref([]);
 const carregando = ref(true);
 const mensagemErro = ref('');
+
+const dataInicio = ref('');
+const dataFim = ref('');
+const codSituacao = ref('');
 
 const carregarSituacoes = () => {
     carregando.value = true;
@@ -70,9 +100,46 @@ listarEventos({
         console.error('Falha ao consultar eventos:', erro);
     });
 
+
+const aplicarFiltros = () => {
+    console.log('Filtros aplicados:', {
+        dataInicio: dataInicio.value,
+        dataFim: dataFim.value,
+        codSituacao: codSituacao.value,
+    });
+}
+
 carregarSituacoes();
 </script>
 
 <style scoped>
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+    }
 
+    form label {
+        font-size: 0.875rem;
+        font-weight: 400;
+        line-height: 1.25rem;
+        color: var(--text-gray);
+    }
+
+    form input, form select, form button {
+        min-height: 3rem;
+        border-radius: 8px;
+    }
+
+    form input, form select {
+        padding: var(--space-8);
+        border-color: var(--border-gray);
+    }
+
+    form button {
+        background-color: var(--color-primary);
+        color: var(--color-white);
+        font-weight: 400;
+        border: none;
+    }
 </style>
