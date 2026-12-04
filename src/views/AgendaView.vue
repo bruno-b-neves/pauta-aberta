@@ -4,7 +4,15 @@
 </template>
 
 <script setup>
+import { listarSituacoesEvento } from '@/services/camara';
 
+listarSituacoesEvento()
+    .then((situacoes) => {
+        console.log('Situações de evento:', situacoes);
+    })
+    .catch((erro) => {
+        console.error('Falha ao consultar situações:', erro);
+    });
 </script>
 
 <style scoped>
