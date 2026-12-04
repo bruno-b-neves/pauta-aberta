@@ -13,11 +13,10 @@ export async function listarSituacoesEvento() {
     }
 
     const data = await response.json();
-    // const data = { dados: null }; // Simulando uma resposta inesperada para teste
 
     if (!data || !Array.isArray(data.dados)) {
         throw new Error('A API retornou situações em um formato inesperado.');
     }
 
-    return data.dados;
+    return data.dados.map(item => ({ ...item, nome: item.nome.trim() }));
 }
