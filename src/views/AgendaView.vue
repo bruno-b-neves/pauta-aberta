@@ -3,11 +3,11 @@
         <h1>Encontre um evento público</h1>
         <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
 
-        <template v-if="carregando" role="status">
-            <p>Carregando...</p>
+        <template v-if="carregando">
+            <p role="status">Carregando...</p>
         </template>
-        <template v-else-if="mensagemErro" role="alert">
-            <p>{{ mensagemErro }}</p>
+        <template v-else-if="mensagemErro">
+            <p role="alert">{{ mensagemErro }}</p>
         </template>
         <ul v-else>
             <li v-for="situacao in situacoes" :key="situacao.cod">
