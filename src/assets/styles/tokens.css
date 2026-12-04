@@ -1,0 +1,28 @@
+:root {
+    --color-primary: #1D4ED8;
+    --color-primary-dark: #1E40AF;
+    --color-dark: #0F172A;
+    --color-secondary: #526277;
+    --color-light: #F4F7FB;
+    --color-white: #FFFFFF;
+    --color-gray: #647488;
+    --color-gray-dark: #12243A;
+
+    --text-gray-dark: var(--color-gray-dark);
+    --text-white: var(--color-white);
+    --text-primary: var(--color-primary);
+    --text-secondary: var(--color-secondary);
+    --text-light: var(--color-light);
+    --text-dark: var(--color-dark);
+    --text-gray: var(--color-gray);
+
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-48: 48px;
+    --space-64: 64px;
+}
