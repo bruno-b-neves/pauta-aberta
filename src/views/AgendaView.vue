@@ -21,6 +21,8 @@
                 id="data-inicio"
                 v-model="dataInicio"
                 type="date"
+                :aria-invalid="Boolean(erroPeriodo)"
+                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
             />
             <label for="data-fim">Data Final</label>
             <input
@@ -38,6 +40,9 @@
                     {{ situacao.nome }}
                 </option>
             </select>
+            <p id="erro-periodo" v-if="erroPeriodo" role="alert">
+                {{ erroPeriodo }}
+            </p>
             <button>Aplicar Filtros</button>
         </form>
     </section>
@@ -46,6 +51,7 @@
 <script setup>
 import { ref } from 'vue';
 import { listarSituacoesEvento, listarEventos, obterEvento } from '@/services/camara';
+import { validarPeriodo } from '@/utils/datas';
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -54,6 +60,8 @@ const mensagemErro = ref('');
 const dataInicio = ref('');
 const dataFim = ref('');
 const codSituacao = ref('');
+
+const erroPeriodo = ref('');
 
 const carregarSituacoes = () => {
     carregando.value = true;
@@ -97,6 +105,10 @@ listarEventos({
 
 
 const aplicarFiltros = () => {
+    erroPeriodo.value = validarPeriodo(dataInicio.value, dataFim.value);
+
+    if (erroPeriodo.value) return;
+
     console.log('Filtros aplicados:', {
         dataInicio: dataInicio.value,
         dataFim: dataFim.value,

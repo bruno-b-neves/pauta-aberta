@@ -1,5 +1,5 @@
 function converterDataParaUTC(valor) {
-    if (typeof valor !== 'string') return null;
+    if (typeof valor !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return null;
 
     const [ano, mes, dia] = valor.split('-').map(Number);
     if (ano < 1) return null;
@@ -12,7 +12,7 @@ function converterDataParaUTC(valor) {
     return data.getTime();
 }
 
-function validarPeriodo(dataInicio, dataFim) {
+export function validarPeriodo(dataInicio, dataFim) {
     if (!dataInicio || !dataFim || String(dataInicio).trim() === '' || String(dataFim).trim() === '') {
         return 'As datas de início e fim são obrigatórias.';
     }
