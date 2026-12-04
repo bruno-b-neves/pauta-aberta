@@ -15,6 +15,3 @@ export async function listarSituacoesEvento() {
     const data = await response.json();
     return data.dados;
 }
-
-{
-}
