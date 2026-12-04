@@ -2,7 +2,7 @@
 
 <template>
   <header>
-    <h1>Pauta Aberta</h1>
+    <RouterLink to="/">Pauta Aberta</RouterLink>
   </header>
   <main>
     <RouterView />

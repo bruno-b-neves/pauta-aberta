@@ -66,7 +66,11 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
 
     const data = await response.json();
 
-    if (!data || !Array.isArray(data.dados)) {
+    if (
+        !data ||
+        !Array.isArray(data.dados) ||
+        !Array.isArray(data.links)
+    ) {
         throw new Error('A API retornou eventos em um formato inesperado.');
     }
 
@@ -74,4 +78,39 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
         dados: data.dados,
         links: data.links,
     };
+}
+
+export async function obterEvento(id) {
+
+    if (!Number.isSafeInteger(id) || id <= 0) {
+        throw new Error('ID de evento inválido.');
+    }
+
+    const response = await fetch(`${BASE_URL}/eventos/${id}`, {
+        headers: {
+            Accept: "application/json",
+        },
+        credentials: "omit",
+    });
+
+    if (response.status === 404) {
+        throw new Error(`Evento não encontrado.`);
+    }
+
+    if (!response.ok) {
+        throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (
+        !data ||
+        data.dados === null ||
+        typeof data.dados !== 'object' ||
+        Array.isArray(data.dados)
+    ) {
+        throw new Error('A API retornou o detalhe do evento em um formato inesperado.');
+    }
+
+    return data.dados;
 }
