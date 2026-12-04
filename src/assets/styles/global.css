@@ -16,4 +16,5 @@ body {
 :focus-visible {
     outline: 3px solid var(--color-dark);
     outline-offset: 3px;
+    border-radius: 1px;
 }
