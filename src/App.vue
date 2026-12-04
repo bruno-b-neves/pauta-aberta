@@ -22,8 +22,6 @@
     display: flex;
     align-items: center;
     justify-content: start;
-
-    gap: var(--space-16);
     padding-block: var(--space-16);
   }
 
@@ -32,6 +30,7 @@
     flex-direction: column;
     justify-content: space-between;
     align-items: start;
+    gap: var(--space-16);
   }
 
   .main-content {
