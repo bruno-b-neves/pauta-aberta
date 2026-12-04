@@ -1,7 +1,7 @@
-const BASE_URL = 'https://dadosabertos.camara.leg.br/swagger/api.html'
+const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 
 export async function listarSituacoesEvento() {
-    const response = await fetch(`${BASE_URL}/eventos/situacoes`, {
+    const response = await fetch(`${BASE_URL}/referencias/situacoesEventos`, {
         headers: {
             Accept: "application/json",
         },
