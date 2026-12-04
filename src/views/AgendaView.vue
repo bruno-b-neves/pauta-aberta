@@ -8,9 +8,13 @@
 <script setup>
 import { listarSituacoesEvento } from '@/services/camara';
 
-listarSituacoesEvento().then((res) => {
-    console.log('A função listarSituacoesEvento foi chamada.');
-});
+listarSituacoesEvento()
+    .then((situacoes) => {
+        console.log('Situações de evento:', situacoes);
+    })
+    .catch((erro) => {
+        console.error('Falha ao consultar situações:', erro);
+    });
 </script>
 
 <style scoped>
