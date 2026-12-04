@@ -6,6 +6,9 @@ const router = createRouter({
     {
       path: '/',
       redirect: '/agenda',
+    },
+    {
+      path: '/agenda',
       name: 'Agenda',
       component: () => import('../views/AgendaView.vue')
     }
