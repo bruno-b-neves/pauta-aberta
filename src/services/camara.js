@@ -66,7 +66,11 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
 
     const data = await response.json();
 
-    if (!data || !Array.isArray(data.dados)) {
+    if (
+        !data ||
+        !Array.isArray(data.dados) ||
+        !Array.isArray(data.links)
+    ) {
         throw new Error('A API retornou eventos em um formato inesperado.');
     }
 
