@@ -74,6 +74,27 @@
           :key="evento.id"
         >
           <article class="evento-card">
+            <p>
+              Início:
+              <time
+                v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+                :datetime="evento.dataHoraInicio"
+              >
+                {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+              </time>
+              <span v-else>Data e horário de início não informado.</span>
+            </p>
+
+            <p>
+              Término:
+              <time
+                  v-if="formatarDataHoraEvento(evento.dataHoraFim)"
+                  :datetime="evento.dataHoraFim"
+              >
+                  {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+              </time>
+              <span v-else>Horário de término não informado.</span>
+            </p>
             <h3>
               <RouterLink :to="`/eventos/${evento.id}`">
                 {{ obterTituloEvento(evento) }}
@@ -93,7 +114,7 @@ import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
-import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
+import { validarPeriodo, criarPeriodoInicial, formatarDataHoraEvento } from '@/utils/datas';
 import { obterTituloEvento } from '@/utils/eventos';
 
 const situacoes = ref([]);
@@ -221,17 +242,17 @@ carregarSituacoes();
     }
 
     .lista-eventos .evento-card {
+      display: grid;
+      grid-template-columns: 1fr;
       background-color: var(--color-white);
       padding: var(--space-20);
       border: 1px solid var(--color-gray);
       border-radius: 8px;
       gap: var(--space-12);
-      overflow-wrap: anywhere;
     }
 
     .lista-eventos .evento-card h3, .lista-eventos .evento-card p {
       overflow-wrap: anywhere;
       margin: 0;
-      gap: var(--space-12)
     }
 </style>

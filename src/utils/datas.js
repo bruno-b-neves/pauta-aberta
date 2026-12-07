@@ -57,3 +57,20 @@ export function criarPeriodoInicial(agora = new Date()) {
         dataFim: fim.toISOString().slice(0, 10),
     }
 }
+
+export const formatarDataHoraEvento = (valor) => {
+  if (typeof valor !== 'string') return;
+
+  let partes =
+    /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(valor);
+
+  if (!partes) return null;
+
+  const [, data, hora, minuto, segundo = '00'] = partes;
+
+  if (converterDataParaUTC(data) === null || Number(hora) > 23 || Number(minuto) > 59 || Number(segundo) > 59 ) return null;
+
+  const [ano, mes, dia] = data.split('-');
+
+  return `${dia}/${mes}/${ano} às ${hora}:${minuto}`;
+}
