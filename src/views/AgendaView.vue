@@ -106,16 +106,25 @@
           </article>
         </li>
       </ul>
+
+      <nav aria-label="Paginação dos eventos" class="paginacao">
+        <button type="button" :disabled="buscandoEventos || paginaAnterior === null" @click="mudarPagina(paginaAnterior)">Anterior</button>
+
+        <span>Página {{ paginaAtual }}</span>
+
+        <button type="button" :disabled="buscandoEventos || proximaPagina === null" @click="mudarPagina(proximaPagina)">Próxima</button>
+      </nav>
     </section>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial, formatarDataHoraEvento } from '@/utils/datas';
 import { obterTituloEvento } from '@/utils/eventos';
+import { obterPaginaNosLinks } from '@/utils/paginacao';
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -127,14 +136,15 @@ const erroEventos = ref('');
 
 let numeroConsulta = 0;
 
+const paginaAtual = ref(1);
+const filtrosAplicados = ref(null);
+
 const periodoInicial = criarPeriodoInicial();
 const dataInicio = ref(periodoInicial.dataInicio);
 const dataFim = ref(periodoInicial.dataFim);
 const codSituacao = ref('');
 
 const erroPeriodo = ref('');
-
-
 
 const carregarSituacoes = () => {
     carregando.value = true;
@@ -153,14 +163,7 @@ const carregarSituacoes = () => {
         })
 };
 
-const aplicarFiltros = async () => {
-    erroPeriodo.value = validarPeriodo(
-        dataInicio.value,
-        dataFim.value
-    );
-
-    if (erroPeriodo.value) return;
-
+const consultarEventos = async (filtros, pagina) => {
     const consultaAtual = ++numeroConsulta;
 
     buscandoEventos.value = true;
@@ -168,20 +171,20 @@ const aplicarFiltros = async () => {
 
     try {
         const resultado = await listarEventos({
-            dataInicio: dataInicio.value,
-            dataFim: dataFim.value,
-            codSituacao: codSituacao.value,
-            pagina: 1
+            ...filtros,
+            pagina
         });
 
         if (consultaAtual !== numeroConsulta) return;
 
         resultadoEventos.value = resultado;
+        paginaAtual.value = pagina;
+        filtrosAplicados.value = { ...filtros };
     } catch (erro) {
         if (consultaAtual === numeroConsulta) {
             console.error('Falha ao consultar eventos:', erro);
 
-            erroEventos.value = 'Não foi possível consultar eventos. Tente aplicar os filtros novamente.';
+            erroEventos.value = 'Não foi possível atualizar os eventos. Tente novamente.';
         }
     } finally {
         if (consultaAtual === numeroConsulta) {
@@ -189,6 +192,42 @@ const aplicarFiltros = async () => {
         }
     }
 }
+
+const aplicarFiltros = async () => {
+  erroPeriodo.value = validarPeriodo(
+    dataInicio.value,
+    dataFim.value
+  );
+
+  if (erroPeriodo.value) return;
+
+  await consultarEventos({
+    dataInicio: dataInicio.value,
+    dataFim: dataFim.value,
+    codSituacao: codSituacao.value
+  }, 1)
+}
+
+const mudarPagina = async (pagina) => {
+  if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
+
+
+  await consultarEventos(filtrosAplicados.value, pagina)
+}
+
+const paginaAnterior = computed(() =>
+  obterPaginaNosLinks(
+      resultadoEventos.value?.links ?? [],
+      'previous'
+  )
+);
+
+const proximaPagina = computed(() =>
+  obterPaginaNosLinks(
+    resultadoEventos.value?.links ?? [],
+    'next'
+  )
+)
 
 carregarSituacoes();
 </script>
@@ -254,5 +293,17 @@ carregarSituacoes();
     .lista-eventos .evento-card h3, .lista-eventos .evento-card p {
       overflow-wrap: anywhere;
       margin: 0;
+    }
+
+    /* Estilo paginacao */
+    .paginacao {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-8)
+    }
+
+    .paginacao button[type=button] {
+      height: 44px
     }
 </style>

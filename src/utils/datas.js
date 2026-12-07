@@ -59,7 +59,7 @@ export function criarPeriodoInicial(agora = new Date()) {
 }
 
 export const formatarDataHoraEvento = (valor) => {
-  if (typeof valor !== 'string') return;
+  if (typeof valor !== 'string') return null;
 
   let partes =
     /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(valor);
