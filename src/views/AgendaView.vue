@@ -57,7 +57,7 @@
 
         <p v-if="resultadoEventos" role="status">
             Ultima consulta concluída:
-            {{ resultadoEventos.length }} evento(s) nesta página.
+            {{ resultadoEventos.dados.length }} evento(s) nesta página.
         </p>
     </section>
 </template>
@@ -71,7 +71,7 @@ const situacoes = ref([]);
 const carregando = ref(true);
 const mensagemErro = ref('');
 
-const resultadoEventos = ref([]);
+const resultadoEventos = ref(null);
 const buscandoEventos = ref(false);
 const erroEventos = ref('');
 
