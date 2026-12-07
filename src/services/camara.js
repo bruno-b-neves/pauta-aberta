@@ -41,7 +41,7 @@ export async function listarSituacoesEvento() {
     });
 }
 
-export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
+export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituacao = '' }) {
     const url = new URL(`${BASE_URL}/eventos`);
 
     url.search = new URLSearchParams({
@@ -52,6 +52,8 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1 }) {
         ordem: 'ASC',
         ordenarPor: 'dataHoraInicio',
     });
+
+    if (codSituacao !== '') url.searchParams.set('codSituacao', codSituacao);
 
     const response = await fetch(url, {
         headers: {
