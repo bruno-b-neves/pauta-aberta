@@ -60,12 +60,41 @@
             {{ resultadoEventos.dados.length }} evento(s) nesta página.
         </p>
     </section>
+
+    <section v-if="resultadoEventos" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados">Eventos da última consulta</h2>
+
+      <p v-if="resultadoEventos.dados.length === 0">
+        Nenhum evento encontrado na última consulta concluída.
+      </p>
+
+      <ul v-else class="lista-eventos">
+        <li
+          v-for="evento in resultadoEventos.dados"
+          :key="evento.id"
+        >
+          <article class="evento-card">
+            <h3>
+              <RouterLink :to="`/eventos/${evento.id}`">
+                {{ obterTituloEvento(evento) }}
+              </RouterLink>
+            </h3>
+
+            <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
+            <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+          </article>
+        </li>
+      </ul>
+    </section>
 </template>
 
 <script setup>
 import { ref } from 'vue';
+import { RouterLink } from 'vue-router';
+
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
+import { obterTituloEvento } from '@/utils/eventos';
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -144,6 +173,8 @@ carregarSituacoes();
 </script>
 
 <style scoped>
+
+    /* Estilo para o filtro */
     form {
         display: flex;
         flex-direction: column;
@@ -178,5 +209,29 @@ carregarSituacoes();
     form p#erro-periodo {
         color: rgb(212, 29, 29);
         font-size: 0.875rem;
+    }
+
+    /* Estilo para a lista de eventos */
+    .lista-eventos {
+      display: grid;
+      grid-template-columns: 1fr;
+      list-style-type: none;
+      padding: var(--space-16) 0;
+      gap: var(--space-16);
+    }
+
+    .lista-eventos .evento-card {
+      background-color: var(--color-white);
+      padding: var(--space-20);
+      border: 1px solid var(--color-gray);
+      border-radius: 8px;
+      gap: var(--space-12);
+      overflow-wrap: anywhere;
+    }
+
+    .lista-eventos .evento-card h3, .lista-eventos .evento-card p {
+      overflow-wrap: anywhere;
+      margin: 0;
+      gap: var(--space-12)
     }
 </style>
