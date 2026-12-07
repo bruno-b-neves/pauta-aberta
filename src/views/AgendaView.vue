@@ -47,17 +47,35 @@
             </p>
             <button>Aplicar Filtros</button>
         </form>
+
+        <p v-if="buscandoEventos" role="status">
+            Buscando eventos...
+        </p>
+        <p v-else-if="erroEventos" role="alert">
+            {{ erroEventos }}
+        </p>
+
+        <p v-if="resultadoEventos" role="status">
+            Ultima consulta concluída:
+            {{ resultadoEventos.length }} evento(s) nesta página.
+        </p>
     </section>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { listarSituacoesEvento, listarEventos, obterEvento } from '@/services/camara';
+import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
 
 const situacoes = ref([]);
 const carregando = ref(true);
 const mensagemErro = ref('');
+
+const resultadoEventos = ref([]);
+const buscandoEventos = ref(false);
+const erroEventos = ref('');
+
+let numeroConsulta = 0;
 
 const periodoInicial = criarPeriodoInicial();
 const dataInicio = ref(periodoInicial.dataInicio);
@@ -65,6 +83,8 @@ const dataFim = ref(periodoInicial.dataFim);
 const codSituacao = ref('');
 
 const erroPeriodo = ref('');
+
+
 
 const carregarSituacoes = () => {
     carregando.value = true;
@@ -83,40 +103,41 @@ const carregarSituacoes = () => {
         })
 };
 
-listarEventos({
-    dataInicio: '2026-12-04',
-    dataFim: '2026-12-10',
-})
-    .then(resultado => {
-        console.log('Eventos encontrados:', resultado);
-
-        const primeiroEvento = resultado.dados[0];
-
-        if (!primeiroEvento) {
-            console.warn('Nenhum evento encontrado no período especificado.');
-            return;
-        }
-
-        return obterEvento(primeiroEvento.id)
-            .then(detalhe => {
-                console.log('Detalhes do evento:', detalhe);
-            });
-    })
-    .catch(erro => {
-        console.error('Falha ao consultar eventos:', erro);
-    });
-
-
-const aplicarFiltros = () => {
-    erroPeriodo.value = validarPeriodo(dataInicio.value, dataFim.value);
+const aplicarFiltros = async () => {
+    erroPeriodo.value = validarPeriodo(
+        dataInicio.value,
+        dataFim.value
+    );
 
     if (erroPeriodo.value) return;
 
-    console.log('Filtros aplicados:', {
-        dataInicio: dataInicio.value,
-        dataFim: dataFim.value,
-        codSituacao: codSituacao.value,
-    });
+    const consultaAtual = ++numeroConsulta;
+
+    buscandoEventos.value = true;
+    erroEventos.value = '';
+
+    try {
+        const resultado = await listarEventos({
+            dataInicio: dataInicio.value,
+            dataFim: dataFim.value,
+            codSituacao: codSituacao.value,
+            pagina: 1
+        });
+
+        if (consultaAtual !== numeroConsulta) return;
+
+        resultadoEventos.value = resultado;
+    } catch (erro) {
+        if (consultaAtual === numeroConsulta) {
+            console.error('Falha ao consultar eventos:', erro);
+
+            erroEventos.value = 'Não foi possível consultar eventos. Tente aplicar os filtros novamente.';
+        }
+    } finally {
+        if (consultaAtual === numeroConsulta) {
+            buscandoEventos.value = false;
+        }
+    }
 }
 
 carregarSituacoes();
