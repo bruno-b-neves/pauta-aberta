@@ -21,7 +21,7 @@
     <div v-else-if="estado === 'erro'" role="alert">
       <p>{{ messagemErro }}</p>
 
-      <button type="button" @click="carregarEvento(route.params.id)">Tentar novamente</button>
+      <button type="button" @click="loadingEvento(route.params.id)">Tentar novamente</button>
     </div>
 
     <template v-else-if="estado === 'sucesso' && evento">
