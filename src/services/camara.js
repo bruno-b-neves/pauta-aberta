@@ -94,6 +94,7 @@ export async function obterEvento(id, { signal } = {}) {
             Accept: "application/json",
         },
         credentials: "omit",
+        signal,
     });
 
     if (response.status === 404) {

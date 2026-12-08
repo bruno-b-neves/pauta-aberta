@@ -155,8 +155,8 @@ const orgaosResponsaveis = computed(() => {
 const loadingEvento = async (valueId) => {
   const consultaAtual = ++numeroConsulta;
 
-  const controlador = new AbortController();
-  controladorConsulta = controlador;
+  controladorConsulta?.abort();
+  controladorConsulta = null;
 
   evento.value = null;
   resultadoSalvar.value = null;
@@ -167,6 +167,9 @@ const loadingEvento = async (valueId) => {
     estado.value = 'id-invalido';
     return;
   }
+
+  const controlador = new AbortController();
+  controladorConsulta = controlador;
 
   estado.value = 'carregando';
 
@@ -200,6 +203,8 @@ watch(() => route.params.id, loadingEvento, { immediate: true });
 
 onBeforeUnmount(() => {
   numeroConsulta++;
+  controladorConsulta?.abort();
+  controladorConsulta = null;
 });
 </script>
 
