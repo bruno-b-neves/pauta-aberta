@@ -15,6 +15,10 @@
             Nenhuma situação disponível.
         </p>
 
+        <p v-if="erroUrl" role="alert">
+            {{ erroUrl }}
+        </p>
+
         <form @submit.prevent="aplicarFiltros">
             <label for="data-inicio">Data Inicial</label>
             <input
@@ -118,16 +122,18 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, ref } from 'vue';
-import { RouterLink, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { RouterLink, useRouter, useRoute, isNavigationFailure, NavigationFailureType } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial, formatarDataHoraEvento } from '@/utils/datas';
 import { obterTituloEvento } from '@/utils/eventos';
 import { obterPaginaNosLinks } from '@/utils/paginacao';
-import { criarQueryAgenda } from '@/utils/consultaAgenda';
+import { criarQueryAgenda, readQueryAgenda } from '@/utils/consultaAgenda';
 
 const router = useRouter();
+const route = useRoute();
+const erroUrl = ref('');
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -184,10 +190,6 @@ const consultarEventos = async (filtros, pagina) => {
         paginaAtual.value = pagina;
         filtrosAplicados.value = { ...filtros };
 
-        await router.push({
-            name: 'Agenda',
-            query: criarQueryAgenda(filtros, pagina)
-        })
     } catch (erro) {
         if (consultaAtual === numeroConsulta) {
             console.error('Falha ao consultar eventos:', erro);
@@ -201,6 +203,54 @@ const consultarEventos = async (filtros, pagina) => {
     }
 }
 
+const restoreConsultaDaUrl = async (query) => {
+    numeroConsulta++;
+    buscandoEventos.value = false;
+
+    if (route.name !== 'Agenda') return;
+
+    erroUrl.value = '';
+    erroPeriodo.value = '';
+    erroEventos.value = '';
+
+    try {
+        if (Object.keys(query).length === 0) {
+            await router.replace({
+                query: criarQueryAgenda({
+                    dataInicio: periodoInicial.dataInicio,
+                    dataFim: periodoInicial.dataFim,
+                    codSituacao: ''
+                }, 1),
+            });
+
+            return;
+        }
+
+        const { filtros, pagina } = readQueryAgenda(query);
+
+        dataInicio.value = filtros.dataInicio;
+        dataFim.value = filtros.dataFim;
+        codSituacao.value = filtros.codSituacao;
+
+        await consultarEventos(filtros, pagina);
+    } catch (erro) {
+        erroUrl.value = erro.message
+    } finally {
+        numeroConsulta--;
+    }
+};
+
+const navigateForConsulta = async (filtros, pagina) => {
+    let falha = await router.push({
+        name: 'Agenda',
+        query: criarQueryAgenda(filtros, pagina),
+    })
+
+    if (isNavigationFailure(falha, NavigationFailureType.duplicated)) {
+        await restoreConsultaDaUrl(route.query);
+    }
+}
+
 const aplicarFiltros = async () => {
   erroPeriodo.value = validarPeriodo(
     dataInicio.value,
@@ -209,19 +259,17 @@ const aplicarFiltros = async () => {
 
   if (erroPeriodo.value) return;
 
-  await consultarEventos({
+  await navigateForConsulta({
     dataInicio: dataInicio.value,
     dataFim: dataFim.value,
     codSituacao: codSituacao.value
   }, 1)
-}
+};
 
 const mudarPagina = async (pagina) => {
   if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
-
-
-  await consultarEventos(filtrosAplicados.value, pagina)
-}
+  await navigateForConsulta(filtrosAplicados.value, pagina)
+};
 
 const paginaAnterior = computed(() =>
   obterPaginaNosLinks(
@@ -235,11 +283,13 @@ const proximaPagina = computed(() =>
     resultadoEventos.value?.links ?? [],
     'next'
   )
-)
+);
+
+watch(() => route.query, restoreConsultaDaUrl, { immediate: true });
 
 onBeforeUnmount(() => {
     numeroConsulta++;
-})
+});
 
 carregarSituacoes();
 </script>
