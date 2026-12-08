@@ -31,7 +31,7 @@
           v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
           :datetime="evento.dataHoraInicio"
         >
-          {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+          {{ formatarDataHoraEvento(evento.dataHoraInicio) }} Horário de Brasília
         </time>
         <span v-else>Data e horário de início não informado.</span>
       </p>
@@ -54,14 +54,14 @@
       <h2>Local do encontro</h2>
       <p>{{ localEvento || 'Local não informado' }}</p>
 
-      <h2>Ôrgãos responsáveis</h2>
+      <h2>Órgãos responsáveis</h2>
       <ul v-if="orgaosResponsaveis.length">
         <li v-for="orgao in orgaosResponsaveis" :key="orgao.id">
           {{ orgao.nome.trim() }}
         </li>
       </ul>
 
-      <p v-else>Ôrgão responsável não informado.</p>
+      <p v-else>Órgão responsável não informado.</p>
 
       <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
         Este Evento foi cancelado. A informação vem da fonte da agenda.

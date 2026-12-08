@@ -1,0 +1,158 @@
+import { obterTituloEvento } from "@/utils/eventos";
+
+const CHAVE = 'pa:v1';
+const LIMIT = 20;
+
+export const createResumeSave = evento => {
+    if (!Number.isSafeInteger(evento?.id) || evento.id <= 0) throw new Error('Evento inválido para salvar.');
+
+    return {
+        id: evento.id,
+        title: obterTituloEvento(evento),
+        startsAt: evento.dataHorarioInicio ?? null,
+        situation: typeof evento.situacao === 'string'
+            ? evento.situacao.trim() : '',
+        capturedAt: new Date().toISOString()
+    }
+}
+
+const isRegistroValido = (item) => {
+    return (
+        item !== null &&
+        typeof item === 'object' &&
+        Number.isSafeInteger(item.id) &&
+        item.id > 0 &&
+        typeof item.title === 'string' &&
+        item.title.trim().length > 0 &&
+        (item.startsAt === null || typeof item.startsAt === 'string') &&
+        typeof item.situation === 'string' &&
+        typeof item.capturedAt === 'string'
+    );
+};
+
+export const lerEventosSalvos = () => {
+    let raw;
+
+    // 1. Leia localStorage.getItem(CHAVE) com tratamento de indisponibilidade
+    try {
+        raw = localStorage.getItem(CHAVE);
+    } catch (erro) {
+        return {
+            salvos: [],
+            aviso: 'Não foi possível acessar o armazenamento local do navegador.',
+        };
+    }
+
+    // 2. Se não existir conteúdo, retorne uma lista vazia sem aviso
+    if (!raw) {
+        return { salvos: [], aviso: '' };
+    }
+
+    // 3. Faça JSON.parse() dentro de try/catch
+    let dados;
+    try {
+        dados = JSON.parse(raw);
+    } catch (erro) {
+        return {
+            salvos: [],
+            aviso: 'Os dados salvos estão corrompidos e não puderam ser lidos.',
+        };
+    }
+
+    // 4. Confira schemaVersion === 1 e se saved é um array
+    if (
+        dados === null ||
+        typeof dados !== 'object' ||
+        dados.schemaVersion !== 1 ||
+        !Array.isArray(dados.saved)
+    ) {
+        return {
+            salvos: [],
+            aviso: 'Formato ou versão dos dados salvos é incompatível.',
+        };
+    }
+
+    const validos = [];
+    const idsVistos = new Set();
+    const avisos = [];
+    let teveInvalido = false;
+    let teveDuplicado = false;
+
+    // 5 e 6. Preserve registros válidos, descarte inválidos e remova duplicações por ID
+    for (const item of dados.saved) {
+        if (!isRegistroValido(item)) {
+            teveInvalido = true;
+            continue;
+        }
+
+        if (idsVistos.has(item.id)) {
+            teveDuplicado = true;
+            continue;
+        }
+
+        idsVistos.add(item.id);
+        validos.push(item);
+    }
+
+    if (teveInvalido) {
+        avisos.push('Alguns registros inválidos foram ignorados.');
+    }
+
+    if (teveDuplicado) {
+        avisos.push('Registros duplicados foram ignorados.');
+    }
+
+    // 7. Se houver mais de 20 registros válidos, recuse com aviso sem alterar o storage
+    if (validos.length > LIMIT) {
+        return {
+            salvos: [],
+            aviso: `O armazenamento excede o limite máximo de ${LIMIT} eventos salvos.`,
+        };
+    }
+
+    return {
+        salvos: validos,
+        aviso: avisos.join(' '),
+    };
+};
+
+export const gravarEventosSalvos = (salvos) => {
+    if (!Array.isArray(salvos)) {
+        return {
+            sucesso: false,
+            aviso: 'A lista de eventos para gravação é inválida.',
+        };
+    }
+
+    if (salvos.length > LIMIT) {
+        return {
+            sucesso: false,
+            aviso: `Não é possível salvar mais de ${LIMIT} eventos.`,
+        };
+    }
+
+    const payload = {
+        schemaVersion: 1,
+        saved: salvos,
+    };
+
+    try {
+        const serializado = JSON.stringify(payload);
+        localStorage.setItem(CHAVE, serializado);
+        return { sucesso: true, aviso: '' };
+    } catch (erro) {
+        const isQuotaExceeded =
+            erro instanceof DOMException &&
+            (erro.name === 'QuotaExceededError' ||
+                erro.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+
+        return {
+            sucesso: false,
+            aviso: isQuotaExceeded
+                ? 'Limite de armazenamento do navegador atingido.'
+                : 'Não foi possível gravar os eventos no armazenamento local.',
+        };
+    }
+};
+
+
