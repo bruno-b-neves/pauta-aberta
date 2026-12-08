@@ -1,7 +1,17 @@
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
+const DURACAO_CACHE_SITUACOES = 24 * 60 * 60 * 1000;
+
+let cacheSituacoes = null;
 
 export async function listarSituacoesEvento() {
     const sinal = AbortSignal.timeout(10_000);
+
+    if (
+        cacheSituacoes &&
+        Date.now() < cacheSituacoes.expiraEm
+    ) {
+        return structuredClone(cacheSituacoes.dados);
+    }
 
     try {
         const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
@@ -22,7 +32,7 @@ export async function listarSituacoesEvento() {
             throw new Error('A API retornou situações em um formato inesperado.');
         }
 
-        return data.dados.map((item) => {
+        const situacoes = data.dados.map((item) => {
 
             if (!item || typeof item !== 'object') {
                 throw new Error(`
@@ -43,6 +53,13 @@ export async function listarSituacoesEvento() {
                 nome: item.nome.trim()
             };
         });
+
+        cacheSituacoes = {
+            dados: situacoes,
+            expiraEm: Date.now() + DURACAO_CACHE_SITUACOES,
+        };
+
+        return structuredClone(situacoes);
     } catch (erro) {
         if (sinal.aborted) {
             throw sinal.reason;
