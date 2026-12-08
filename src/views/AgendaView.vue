@@ -235,8 +235,6 @@ const restoreConsultaDaUrl = async (query) => {
         await consultarEventos(filtros, pagina);
     } catch (erro) {
         erroUrl.value = erro.message
-    } finally {
-        numeroConsulta--;
     }
 };
 
