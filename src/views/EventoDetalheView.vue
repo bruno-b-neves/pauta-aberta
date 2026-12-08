@@ -185,6 +185,12 @@ const loadingEvento = async (valueId) => {
 
     if (erro?.name === 'AbortError') return;
 
+    if (erro?.name === 'TimeoutError') {
+      messagemErro.value = 'A consulta demorou mais que o esperado. Tente novamente.';
+      estado.value = 'erro';
+      return;
+    }
+
     if (erro.status === 404) {
       estado.value = 'nao-encontrado';
       return;

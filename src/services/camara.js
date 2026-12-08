@@ -89,34 +89,46 @@ export async function obterEvento(id, { signal } = {}) {
         throw new Error('ID de evento inválido.');
     }
 
-    const response = await fetch(`${BASE_URL}/eventos/${id}`, {
-        headers: {
-            Accept: "application/json",
-        },
-        credentials: "omit",
-        signal,
-    });
+    let limite = AbortSignal.timeout(10_000); // 10 segundos
 
-    if (response.status === 404) {
-        let erro = new Error('Evento não encontrado');
-        erro.status = 404;
+    const sinal = signal ? abortSignal.any([signal, limite]) : limite;
+
+    try {
+        const response = await fetch(`${BASE_URL}/eventos/${id}`, {
+            headers: {
+                Accept: "application/json",
+            },
+            credentials: "omit",
+            signal: sinal,
+        });
+
+        if (response.status === 404) {
+            let erro = new Error('Evento não encontrado');
+            erro.status = 404;
+            throw erro;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
+        }
+
+        const data = await response.json();
+
+        if (
+            !data ||
+            data.dados === null ||
+            typeof data.dados !== 'object' ||
+            Array.isArray(data.dados)
+        ) {
+            throw new Error('A API retornou o detalhe do evento em um formato inesperado.');
+        }
+
+        return data.dados;
+    } catch (erro) {
+        if (sinal.aborted) {
+            throw sinal.reason;
+        }
+
         throw erro;
     }
-
-    if (!response.ok) {
-        throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
-    }
-
-    const data = await response.json();
-
-    if (
-        !data ||
-        data.dados === null ||
-        typeof data.dados !== 'object' ||
-        Array.isArray(data.dados)
-    ) {
-        throw new Error('A API retornou o detalhe do evento em um formato inesperado.');
-    }
-
-    return data.dados;
 }
