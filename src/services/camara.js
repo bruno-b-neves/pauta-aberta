@@ -1,17 +1,18 @@
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
-const DURACAO_CACHE_SITUACOES = 24 * 60 * 60 * 1000;
+const DURACAO_CACHE_SITUACOES = 5 * 60 * 1000;
+const cacheEventos = new Map();
 
 let cacheSituacoes = null;
 
 export async function listarSituacoesEvento() {
-    const sinal = AbortSignal.timeout(10_000);
-
     if (
         cacheSituacoes &&
         Date.now() < cacheSituacoes.expiraEm
     ) {
         return structuredClone(cacheSituacoes.dados);
     }
+
+    const sinal = AbortSignal.timeout(10_000);
 
     try {
         const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
@@ -88,6 +89,17 @@ export async function listarEventos(
         url.searchParams.set('codSituacao', codSituacao);
     }
 
+    signal?.throwIfAborted();
+
+    const chave = url.href;
+    const entrada = cacheEventos.get(chave);
+
+    if (entrada && Date.now() < entrada.expiraEm) {
+        return structuredClone(entrada.resultado);
+    }
+
+    cacheEventos.delete(chave);
+
     const limite = AbortSignal.timeout(10_000);
 
     const sinal = signal
@@ -121,10 +133,17 @@ export async function listarEventos(
             );
         }
 
-        return {
+        const resultado = {
             dados: data.dados,
             links: data.links,
         };
+
+        cacheEventos.set(chave, {
+            resultado,
+            expiraEm: Date.now() + DURACAO_CACHE_SITUACOES,
+        });
+
+        return structuredClone(resultado);
     } catch (erro) {
         if (sinal.aborted) {
             throw sinal.reason;
