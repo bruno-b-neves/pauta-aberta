@@ -100,7 +100,12 @@
               <span v-else>Horário de término não informado.</span>
             </p>
             <h3>
-              <RouterLink :to="`/eventos/${evento.id}`">
+              <RouterLink :to="{
+                    name: 'EventoDetalhe',
+                    params: { id: evento.id },
+                    query: route.query
+                }"
+              >
                 {{ obterTituloEvento(evento) }}
               </RouterLink>
             </h3>

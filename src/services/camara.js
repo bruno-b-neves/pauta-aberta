@@ -96,7 +96,9 @@ export async function obterEvento(id) {
     });
 
     if (response.status === 404) {
-        throw new Error(`Evento não encontrado.`);
+        let erro = new Error('Evento não encontrado');
+        erro.status = 404;
+        throw erro;
     }
 
     if (!response.ok) {
