@@ -61,11 +61,37 @@
         </li>
       </ul>
 
+      
       <p v-else>Órgão responsável não informado.</p>
 
       <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
         Este Evento foi cancelado. A informação vem da fonte da agenda.
       </p>
+
+      <button
+    type="button"
+    class="botao-salvar"
+    :disabled="estaSalvo(evento.id)"
+    @click="salvarDetalhe"
+>
+    {{ estaSalvo(evento.id) ? 'Salvo' : 'Salvar neste navegador' }}
+</button>
+
+<p
+    v-if="resultadoSalvar"
+    :role="resultadoSalvar.sucesso ? 'status' : 'alert'"
+>
+    {{ resultadoSalvar.mensagem }}
+</p>
+
+<p v-if="avisoPersistencia" role="alert">
+    {{ avisoPersistencia }}
+</p>
+
+<p>
+    Salvar mantém uma referência neste navegador.
+    Não realiza inscrição nem confirma presença.
+</p>
     </template>
   </section>
 </template>
@@ -78,9 +104,24 @@ import { obterEvento } from '@/services/camara';
 import { obterTituloEvento, obterLocalEvento } from '@/utils/eventos';
 import { formatarDataHoraEvento } from '@/utils/datas';
 
+import { useEventosSalvos } from '@/composables/useEventosSalvos';
+
 const route = useRoute();
 
 const evento = ref(null);
+
+const {
+    estaSalvo,
+    salvarEvento,
+    avisoPersistencia,
+} = useEventosSalvos();
+
+const resultadoSalvar = ref(null);
+
+const salvarDetalhe = () => {
+    resultadoSalvar.value = salvarEvento(evento.value);
+};
+
 const estado = ref('carregando');
 const messagemErro = ref('');
 
@@ -108,7 +149,7 @@ const loadingEvento = async (valueId) => {
   const consultaAtual = ++numeroConsulta;
 
   evento.value = null;
-  messagemErro.value = '';
+  resultadoSalvar.value = null;
 
   let id = Number(valueId);
 

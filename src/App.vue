@@ -1,4 +1,8 @@
-<script setup></script>
+<script setup>
+import { useEventosSalvos } from '@/composables/useEventosSalvos';
+
+const { totalSalvos } = useEventosSalvos();
+</script>
 
 <template>
   <header class="site-header">
@@ -6,7 +10,7 @@
       <RouterLink to="/agenda">Pauta Aberta</RouterLink>
       <nav aria-label="Navegação principal">
         <RouterLink to="/agenda">Agenda</RouterLink>
-        <RouterLink to="/salvos">Salvos</RouterLink>
+        <RouterLink to="/salvos">Salvos ({{ totalSalvos }})</RouterLink>
         <RouterLink to="/sobre-os-dados">Sobre os dados</RouterLink>
       </nav>
     </div>

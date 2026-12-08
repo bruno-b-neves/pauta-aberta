@@ -2,9 +2,9 @@ import { obterTituloEvento } from "@/utils/eventos";
 import { formatarDataHoraEvento } from '@/utils/datas';
 
 const CHAVE = 'pa:v1';
-const LIMIT = 20;
+export const LIMIT = 20;
 
-const isCapturedAtValido = valor => {
+const isCapturedAtValido = valor => { // Verifica se o valor é uma string de data ISO válida
     if (typeof valor !== 'string') return false;
 
     const data = new Date(valor);
@@ -13,7 +13,7 @@ const isCapturedAtValido = valor => {
         data.toISOString() === valor;
 };
 
-export const createResumeSave = evento => {
+export const createResumeSave = evento => { // Cria um resumo do evento para salvar no localStorage
     if (!Number.isSafeInteger(evento?.id) || evento.id <= 0) throw new Error('Evento inválido para salvar.');
 
     return {
@@ -26,7 +26,7 @@ export const createResumeSave = evento => {
     }
 }
 
-const isRegistroValido = (item) => {
+export const isRegistroValido = (item) => { // Verifica se o registro do evento salvo é válido
     return (
         item !== null &&
         typeof item === 'object' &&
@@ -40,7 +40,7 @@ const isRegistroValido = (item) => {
     );
 };
 
-export const lerEventosSalvos = () => {
+export const lerEventosSalvos = () => { // Lê os eventos salvos do localStorage e retorna um objeto com os eventos válidos e avisos
     let raw;
 
     // 1. Leia localStorage.getItem(CHAVE) com tratamento de indisponibilidade
@@ -126,7 +126,7 @@ export const lerEventosSalvos = () => {
     };
 };
 
-export const gravarEventosSalvos = (salvos) => {
+export const gravarEventosSalvos = (salvos) => { // Grava os eventos salvos no localStorage com validação e tratamento de erros
     if (!Array.isArray(salvos)) {
         return {
             sucesso: false,
