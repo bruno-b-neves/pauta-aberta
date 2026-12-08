@@ -192,4 +192,22 @@ onBeforeUnmount(() => {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.botao-salvar {
+  min-height: 48px;
+  padding: var(--space-12) var(--space-20);
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--color-white);
+  font: inherit;
+  cursor: pointer;
+}
+
+.botao-salvar:disabled {
+  background-color: var(--color-gray-light);
+  border-color: var(--color-gray);
+  color: var(--text-secondary);
+  cursor: default;
+}
 </style>
