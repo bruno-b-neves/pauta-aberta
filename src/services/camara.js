@@ -41,7 +41,10 @@ export async function listarSituacoesEvento() {
     });
 }
 
-export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituacao = '' }, { signal } = {}) {
+export async function listarEventos(
+    { dataInicio, dataFim, pagina = 1, codSituacao = '' },
+    { signal } = {},
+) {
     const url = new URL(`${BASE_URL}/eventos`);
 
     url.search = new URLSearchParams({
@@ -53,34 +56,54 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituac
         ordenarPor: 'dataHoraInicio',
     });
 
-    if (codSituacao !== '') url.searchParams.set('codSituacao', codSituacao);
-
-    const response = await fetch(url, {
-        headers: {
-            Accept: "application/json",
-        },
-        credentials: "omit",
-        signal,
-    });
-
-    if (!response.ok) {
-        throw new Error(`Erro ao listar eventos: ${response.status} ${response.statusText}`);
+    if (codSituacao !== '') {
+        url.searchParams.set('codSituacao', codSituacao);
     }
 
-    const data = await response.json();
+    const limite = AbortSignal.timeout(10_000);
 
-    if (
-        !data ||
-        !Array.isArray(data.dados) ||
-        !Array.isArray(data.links)
-    ) {
-        throw new Error('A API retornou eventos em um formato inesperado.');
+    const sinal = signal
+        ? AbortSignal.any([signal, limite])
+        : limite;
+
+    try {
+        const response = await fetch(url, {
+            headers: {
+                Accept: 'application/json',
+            },
+            credentials: 'omit',
+            signal: sinal,
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                `Erro ao listar eventos: ${response.status} ${response.statusText}`,
+            );
+        }
+
+        const data = await response.json();
+
+        if (
+            !data ||
+            !Array.isArray(data.dados) ||
+            !Array.isArray(data.links)
+        ) {
+            throw new Error(
+                'A API retornou eventos em um formato inesperado.',
+            );
+        }
+
+        return {
+            dados: data.dados,
+            links: data.links,
+        };
+    } catch (erro) {
+        if (sinal.aborted) {
+            throw sinal.reason;
+        }
+
+        throw erro;
     }
-
-    return {
-        dados: data.dados,
-        links: data.links,
-    };
 }
 
 export async function obterEvento(id, { signal } = {}) {
