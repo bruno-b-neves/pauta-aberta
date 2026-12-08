@@ -132,6 +132,7 @@ const estado = ref('carregando');
 const messagemErro = ref('');
 
 let numeroConsulta = 0;
+let controladorConsulta = null
 
 const descricaoCompleta = computed(() => {
   let descricao = evento.value?.descricao;
@@ -154,6 +155,9 @@ const orgaosResponsaveis = computed(() => {
 const loadingEvento = async (valueId) => {
   const consultaAtual = ++numeroConsulta;
 
+  const controlador = new AbortController();
+  controladorConsulta = controlador;
+
   evento.value = null;
   resultadoSalvar.value = null;
 
@@ -167,7 +171,7 @@ const loadingEvento = async (valueId) => {
   estado.value = 'carregando';
 
   try {
-    let resultado = await obterEvento(id);
+    let resultado = await obterEvento(id, { signal: controlador.signal });
 
     if (consultaAtual !== numeroConsulta) return;
 
@@ -176,6 +180,8 @@ const loadingEvento = async (valueId) => {
   } catch (erro) {
     if (consultaAtual !== numeroConsulta) return;
 
+    if (erro?.name === 'AbortError') return;
+
     if (erro.status === 404) {
       estado.value = 'nao-encontrado';
       return;
@@ -183,6 +189,10 @@ const loadingEvento = async (valueId) => {
 
     messagemErro.value =  'Não foi possível carregar o evento. Tente novamente.';
     estado.value = 'erro';
+  } finally {
+    if (consultaAtual === numeroConsulta) {
+        controladorConsulta = null;
+    }
   }
 }
 

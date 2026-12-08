@@ -83,7 +83,7 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituac
     };
 }
 
-export async function obterEvento(id) {
+export async function obterEvento(id, { signal } = {}) {
 
     if (!Number.isSafeInteger(id) || id <= 0) {
         throw new Error('ID de evento inválido.');
