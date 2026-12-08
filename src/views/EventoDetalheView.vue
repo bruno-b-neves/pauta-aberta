@@ -1,7 +1,13 @@
 <template>
   <section>
-    <RouterLink :to="{ name: 'Agenda', query: route.query }">
-      Voltar à agenda
+    <RouterLink
+        :to="route.query.origem === 'salvos'
+            ? { name: 'Salvos' }
+            : { name: 'Agenda', query: route.query }"
+    >
+        {{ route.query.origem === 'salvos'
+            ? 'Voltar aos salvos'
+            : 'Voltar à agenda' }}
     </RouterLink>
 
     <h1>{{ evento ? obterTituloEvento(evento) : 'Detalhes do evento' }}</h1>
@@ -205,7 +211,7 @@ onBeforeUnmount(() => {
 }
 
 .botao-salvar:disabled {
-  background-color: var(--color-gray-light);
+  background-color: var(--color-light);
   border-color: var(--color-gray);
   color: var(--text-secondary);
   cursor: default;
