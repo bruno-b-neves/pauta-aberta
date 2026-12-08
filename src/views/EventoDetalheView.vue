@@ -25,11 +25,47 @@
     </div>
 
     <template v-else-if="estado === 'sucesso' && evento">
+      <p>
+        Início:
+        <time
+          v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+          :datetime="evento.dataHoraInicio"
+        >
+          {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+        </time>
+        <span v-else>Data e horário de início não informado.</span>
+      </p>
+      <p>
+        Término:
+        <time
+            v-if="formatarDataHoraEvento(evento.dataHoraFim)"
+            :datetime="evento.dataHoraFim"
+        >
+            {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+        </time>
+        <span v-else>Horário de término não informado.</span>
+      </p>      
       <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
       <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
 
       <h2>Sobre o encontro</h2>
       <p class="descricao-evento">{{ descricaoCompleta }}</p>
+
+      <h2>Local do encontro</h2>
+      <p>{{ localEvento || 'Local não informado' }}</p>
+
+      <h2>Ôrgãos responsáveis</h2>
+      <ul v-if="orgaosResponsaveis.length">
+        <li v-for="orgao in orgaosResponsaveis" :key="orgao.id">
+          {{ orgao.nome.trim() }}
+        </li>
+      </ul>
+
+      <p v-else>Ôrgão responsável não informado.</p>
+
+      <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
+        Este Evento foi cancelado. A informação vem da fonte da agenda.
+      </p>
     </template>
   </section>
 </template>
@@ -39,7 +75,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
 import { obterEvento } from '@/services/camara';
-import { obterTituloEvento } from '@/utils/eventos';
+import { obterTituloEvento, obterLocalEvento } from '@/utils/eventos';
+import { formatarDataHoraEvento } from '@/utils/datas';
 
 const route = useRoute();
 
@@ -53,6 +90,18 @@ const descricaoCompleta = computed(() => {
   let descricao = evento.value?.descricao;
 
   return typeof descricao === 'string' && descricao.trim() ? descricao : 'Descrição não informada.';
+})
+
+const localEvento = computed(() => {
+  return obterLocalEvento(evento.value);
+});
+
+const orgaosResponsaveis = computed(() => {
+  let lista = evento.value?.orgaos;
+
+  if (!Array.isArray(lista)) return [];
+
+  return lista.filter(orgao => typeof orgao?.nome === 'string' && orgao.nome.trim());
 })
 
 const loadingEvento = async (valueId) => {
