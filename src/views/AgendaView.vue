@@ -149,6 +149,7 @@ const buscandoEventos = ref(false);
 const erroEventos = ref('');
 
 let numeroConsulta = 0;
+let controladorConsulta = null;
 
 const paginaAtual = ref(1);
 const filtrosAplicados = ref(null);
@@ -180,14 +181,19 @@ const carregarSituacoes = () => {
 const consultarEventos = async (filtros, pagina) => {
     const consultaAtual = ++numeroConsulta;
 
+    controladorConsulta?.abort();
+
+    const controlador = new AbortController();
+    controladorConsulta = controlador;
+
     buscandoEventos.value = true;
     erroEventos.value = '';
 
     try {
-        const resultado = await listarEventos({
-            ...filtros,
-            pagina
-        });
+        const resultado = await listarEventos(
+            {...filtros, pagina},
+            { signal: controlador.signal }
+        );
 
         if (consultaAtual !== numeroConsulta) return;
 
@@ -196,6 +202,7 @@ const consultarEventos = async (filtros, pagina) => {
         filtrosAplicados.value = { ...filtros };
 
     } catch (erro) {
+        if (erro?.name === 'AbortError') return;
         if (consultaAtual === numeroConsulta) {
             console.error('Falha ao consultar eventos:', erro);
 
@@ -204,12 +211,16 @@ const consultarEventos = async (filtros, pagina) => {
     } finally {
         if (consultaAtual === numeroConsulta) {
             buscandoEventos.value = false;
+            controladorConsulta = null;
         }
     }
 }
 
 const restoreConsultaDaUrl = async (query) => {
     numeroConsulta++;
+    controladorConsulta?.abort();
+    controladorConsulta = null;
+
     buscandoEventos.value = false;
 
     if (route.name !== 'Agenda') return;
@@ -292,6 +303,8 @@ watch(() => route.query, restoreConsultaDaUrl, { immediate: true });
 
 onBeforeUnmount(() => {
     numeroConsulta++;
+    controladorConsulta?.abort();
+    controladorConsulta = null;
 });
 
 carregarSituacoes();

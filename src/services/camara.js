@@ -41,7 +41,7 @@ export async function listarSituacoesEvento() {
     });
 }
 
-export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituacao = '' }) {
+export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituacao = '' }, { signal } = {}) {
     const url = new URL(`${BASE_URL}/eventos`);
 
     url.search = new URLSearchParams({
@@ -60,6 +60,7 @@ export async function listarEventos({ dataInicio, dataFim, pagina = 1, codSituac
             Accept: "application/json",
         },
         credentials: "omit",
+        signal,
     });
 
     if (!response.ok) {
