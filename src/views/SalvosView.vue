@@ -12,6 +12,28 @@
             {{ avisoPersistencia }}
         </p>
 
+        <p v-if="erroAcao" role="alert">
+            {{ erroAcao }}
+        </p>
+
+        <div
+            v-if="ultimaRemocao"
+            role="status"
+            aria-live="polite"
+            class="aviso-desfazer"
+        >
+            <span>
+                "{{ ultimaRemocao.item.title }}" foi removido dos salvos.
+            </span>
+
+            <button
+                type="button"
+                @click="desfazer"
+            >
+                Desfazer
+            </button>
+        </div>
+
         <div class="busca-salvos">
             <label for="busca-salvos">
                 Buscar somente nos salvos
@@ -78,6 +100,14 @@
                             {{ formatarCaptura(salvo.capturedAt) }}
                             — horário de Brasília.
                         </p>
+
+                        <button
+                            type="button"
+                            :aria-label="`Remover ${salvo.title} dos salvos`"
+                            @click="removerSalvo(salvo.id)"
+                        >
+                            Remover
+                        </button>
                     </article>
                 </li>
             </ul>
@@ -97,9 +127,31 @@ const {
     salvos,
     totalSalvos,
     avisoPersistencia,
+    ultimaRemocao,
+    removerEvento,
+    desfazerRemocao,
 } = useEventosSalvos();
 
 const busca = ref('');
+const erroAcao = ref('');
+
+const removerSalvo = id => {
+    erroAcao.value = '';
+    const resultado = removerEvento(id);
+
+    if (!resultado.sucesso) {
+        erroAcao.value = resultado.mensagem;
+    }
+};
+
+const desfazer = () => {
+    erroAcao.value = '';
+    const resultado = desfazerRemocao();
+
+    if (!resultado.sucesso) {
+        erroAcao.value = resultado.mensagem;
+    }
+};
 
 const salvosFiltrados = computed(() => {
     const termo = normalizarBusca(busca.value);
@@ -133,6 +185,19 @@ const formatarCaptura = valor => {
 </script>
 
 <style scoped>
+.aviso-desfazer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  margin: var(--space-16) 0;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-gray);
+  border-radius: 8px;
+}
+
 .busca-salvos {
   display: flex;
   flex-direction: column;
@@ -172,12 +237,23 @@ const formatarCaptura = valor => {
   gap: var(--space-12);
 }
 
-.salvo-card h2, p {
+.salvo-card h2,
+.salvo-card p {
   overflow-wrap: anywhere;
   margin: 0;
 }
 
-.salvo-card h2 {
+.salvo-card h2 a {
+  display: flex;
+  align-items: center;
   min-height: 44px;
+}
+
+.salvo-card button,
+.aviso-desfazer button {
+  min-height: 48px;
+  padding: var(--space-8) var(--space-16);
+  font: inherit;
+  cursor: pointer;
 }
 </style>
