@@ -206,7 +206,9 @@ const consultarEventos = async (filtros, pagina) => {
         if (consultaAtual === numeroConsulta) {
             console.error('Falha ao consultar eventos:', erro);
 
-            erroEventos.value = 'Não foi possível atualizar os eventos. Tente novamente.';
+            erroEventos.value = erro?.name === 'TimeoutError'
+                ? 'A consulta demorou mais que o esperado. Tente novamente.'
+                : 'Não foi possível atualizar os eventos. Tente novamente.';
         }
     } finally {
         if (consultaAtual === numeroConsulta) {

@@ -91,7 +91,7 @@ export async function obterEvento(id, { signal } = {}) {
 
     let limite = AbortSignal.timeout(10_000); // 10 segundos
 
-    const sinal = signal ? abortSignal.any([signal, limite]) : limite;
+    const sinal = signal ? AbortSignal.any([signal, limite]) : limite;
 
     try {
         const response = await fetch(`${BASE_URL}/eventos/${id}`, {
