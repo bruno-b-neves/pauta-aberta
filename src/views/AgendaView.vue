@@ -118,13 +118,16 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onBeforeMount, ref } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial, formatarDataHoraEvento } from '@/utils/datas';
 import { obterTituloEvento } from '@/utils/eventos';
 import { obterPaginaNosLinks } from '@/utils/paginacao';
+import { criarQueryAgenda } from '@/utils/consultaAgenda';
+
+const router = useRouter();
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -180,6 +183,11 @@ const consultarEventos = async (filtros, pagina) => {
         resultadoEventos.value = resultado;
         paginaAtual.value = pagina;
         filtrosAplicados.value = { ...filtros };
+
+        await router.push({
+            name: 'Agenda',
+            query: criarQueryAgenda(filtros, pagina)
+        })
     } catch (erro) {
         if (consultaAtual === numeroConsulta) {
             console.error('Falha ao consultar eventos:', erro);
@@ -228,6 +236,10 @@ const proximaPagina = computed(() =>
     'next'
   )
 )
+
+onBeforeMount(() => {
+    numeroConsulta++;
+})
 
 carregarSituacoes();
 </script>
