@@ -118,7 +118,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeMount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
@@ -237,7 +237,7 @@ const proximaPagina = computed(() =>
   )
 )
 
-onBeforeMount(() => {
+onBeforeUnmount(() => {
     numeroConsulta++;
 })
 
