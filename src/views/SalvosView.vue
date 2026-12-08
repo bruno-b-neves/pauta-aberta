@@ -66,49 +66,10 @@
                     v-for="salvo in salvosFiltrados"
                     :key="salvo.id"
                 >
-                    <article class="salvo-card">
-                        <h2>
-                            <RouterLink
-                                :to="{
-                                    name: 'EventoDetalhe',
-                                    params: { id: salvo.id },
-                                    query: { origem: 'salvos' },
-                                }"
-                            >
-                                {{ salvo.title }}
-                            </RouterLink>
-                        </h2>
-
-                        <p>
-                            Início:
-                            <time
-                                v-if="formatarDataHoraEvento(salvo.startsAt)"
-                                :datetime="salvo.startsAt"
-                            >
-                                {{ formatarDataHoraEvento(salvo.startsAt) }}
-                            </time>
-                            <span v-else>Não informado.</span>
-                        </p>
-
-                        <p>
-                            Situação na cópia:
-                            {{ salvo.situation || 'Não informada' }}
-                        </p>
-
-                        <p>
-                            Cópia salva em
-                            {{ formatarCaptura(salvo.capturedAt) }}
-                            — horário de Brasília.
-                        </p>
-
-                        <button
-                            type="button"
-                            :aria-label="`Remover ${salvo.title} dos salvos`"
-                            @click="removerSalvo(salvo.id)"
-                        >
-                            Remover
-                        </button>
-                    </article>
+                    <EventoSalvoCard
+                        :salvo="salvo"
+                        @remover="removerSalvo"
+                    />
                 </li>
             </ul>
         </template>
@@ -121,7 +82,8 @@ import { RouterLink } from 'vue-router';
 
 import { useEventosSalvos } from '@/composables/useEventosSalvos';
 import { normalizarBusca } from '@/utils/busca';
-import { formatarDataHoraEvento } from '@/utils/datas';
+
+import EventoSalvoCard from '@/components/EventoSalvoCard.vue';
 
 const {
     salvos,
@@ -162,26 +124,6 @@ const salvosFiltrados = computed(() => {
         normalizarBusca(salvo.title).includes(termo),
     );
 });
-
-const formatadorCaptura = new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    dateStyle: 'short',
-    timeStyle: 'short',
-});
-
-const formatarCaptura = valor => {
-    if (typeof valor !== 'string') {
-        return 'Horário da cópia não informado';
-    }
-
-    const data = new Date(valor);
-
-    if (!Number.isFinite(data.getTime())) {
-        return 'Horário da cópia não informado';
-    }
-
-    return formatadorCaptura.format(data);
-};
 </script>
 
 <style scoped>
@@ -227,29 +169,6 @@ const formatarCaptura = valor => {
   gap: var(--space-16);
 }
 
-.salvo-card {
-  display: grid;
-  grid-template-columns: 1fr;
-  background-color: var(--color-white);
-  padding: var(--space-20);
-  border: 1px solid var(--color-gray);
-  border-radius: 8px;
-  gap: var(--space-12);
-}
-
-.salvo-card h2,
-.salvo-card p {
-  overflow-wrap: anywhere;
-  margin: 0;
-}
-
-.salvo-card h2 a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-}
-
-.salvo-card button,
 .aviso-desfazer button {
   min-height: 48px;
   padding: var(--space-8) var(--space-16);
