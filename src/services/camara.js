@@ -1,44 +1,55 @@
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 
 export async function listarSituacoesEvento() {
-    const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
-        headers: {
-            Accept: "application/json",
-        },
-        credentials: "omit",
-    });
+    const sinal = AbortSignal.timeout(10_000);
 
-    if (!response.ok) {
-        throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
-    }
+    try {
+        const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
+            headers: {
+                Accept: "application/json",
+            },
+            credentials: "omit",
+            signal: sinal,
+        });
 
-    const data = await response.json();
-
-    if (!data || !Array.isArray(data.dados)) {
-        throw new Error('A API retornou situações em um formato inesperado.');
-    }
-
-    return data.dados.map((item) => {
-
-        if (!item || typeof item !== 'object') {
-            throw new Error(`
-                A API retornou uma situação com dados inesperados: ${JSON.stringify(item)}
-            `);
-        } else if (typeof item.cod !== 'string' || item.cod.trim() === '') {
-            throw new Error(`
-                A API retornou uma situação com código inválido: ${item.cod}`
-            );
-        } else if (typeof item.nome !== 'string' || item.nome.trim() === '') {
-            throw new Error(`
-                A API retornou uma situação com nome inválido: ${item.nome}`
-            );
+        if (!response.ok) {
+            throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
         }
 
-        return {
-            ...item,
-            nome: item.nome.trim()
-        };
-    });
+        const data = await response.json();
+
+        if (!data || !Array.isArray(data.dados)) {
+            throw new Error('A API retornou situações em um formato inesperado.');
+        }
+
+        return data.dados.map((item) => {
+
+            if (!item || typeof item !== 'object') {
+                throw new Error(`
+                    A API retornou uma situação com dados inesperados: ${JSON.stringify(item)}
+                `);
+            } else if (typeof item.cod !== 'string' || item.cod.trim() === '') {
+                throw new Error(`
+                    A API retornou uma situação com código inválido: ${item.cod}`
+                );
+            } else if (typeof item.nome !== 'string' || item.nome.trim() === '') {
+                throw new Error(`
+                    A API retornou uma situação com nome inválido: ${item.nome}`
+                );
+            }
+
+            return {
+                ...item,
+                nome: item.nome.trim()
+            };
+        });
+    } catch (erro) {
+        if (sinal.aborted) {
+            throw sinal.reason;
+        }
+
+        throw erro;
+    }
 }
 
 export async function listarEventos(

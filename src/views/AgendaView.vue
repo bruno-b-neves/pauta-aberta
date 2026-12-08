@@ -171,7 +171,9 @@ const carregarSituacoes = () => {
         })
         .catch(erro => {
             console.error('Falha ao consultar situações:', erro);
-            mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
+            mensagemErro.value = erro?.name === 'TimeoutError'
+                ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
+                : 'Falha ao consultar situações. Tente novamente mais tarde.';
         })
         .finally(() => {
             carregando.value = false;
