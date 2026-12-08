@@ -1,7 +1,8 @@
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
-const DURACAO_CACHE_SITUACOES = 5 * 60 * 1000;
-const cacheEventos = new Map();
+const DURACAO_CACHE_SITUACOES = 24 * 60 * 60 * 1000;
+const DURACAO_CACHE_EVENTOS = 5 * 60 * 1000;
 
+const cacheEventos = new Map();
 let cacheSituacoes = null;
 
 export async function listarSituacoesEvento() {
@@ -138,9 +139,17 @@ export async function listarEventos(
             links: data.links,
         };
 
+        const agora = Date.now();
+
+        for (const [chaveCache, entradaCache] of cacheEventos) {
+            if (entradaCache.expiraEm <= agora) {
+                cacheEventos.delete(chaveCache);
+            }
+        }
+
         cacheEventos.set(chave, {
             resultado,
-            expiraEm: Date.now() + DURACAO_CACHE_SITUACOES,
+            expiraEm: Date.now() + DURACAO_CACHE_EVENTOS,
         });
 
         return structuredClone(resultado);
