@@ -1,129 +1,137 @@
 <template>
-    <section>
-        <h1>Encontre um evento público</h1>
-        <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
+    <div class="agenda">
+        <header>
+            <h1>Encontre um evento público</h1>
+            <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
+        </header>
+        <div class="agenda-layout">
+            <section class="agenda-filtros" aria-labelledby="titulo-filtros">
+                <h1 id="titulo-filtros">Filtros</h1>
+        
+                <p v-if="carregando" role="status">
+                    Carregando...
+                </p>
+                <p v-else-if="mensagemErro" role="alert">
+                    {{ mensagemErro }}
+        
+                    <button @click="carregarSituacoes">Tentar novamente</button>
+                </p>
+                <p v-else-if="situacoes.length === 0" role="status">
+                    Nenhuma situação disponível.
+                </p>
+        
+                <p v-if="erroUrl" role="alert">
+                    {{ erroUrl }}
+                </p>
+        
+                <form @submit.prevent="aplicarFiltros">
+                    <label for="data-inicio">Data Inicial</label>
+                    <input
+                        id="data-inicio"
+                        v-model="dataInicio"
+                        type="date"
+                        :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
+                    />
+                    <label for="data-fim">Data Final</label>
+                    <input
+                        id="data-fim"
+                        v-model="dataFim"
+                        type="date"
+                        :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
+                    />
+                    <label for="cod-situacao">Situação</label>
+                    <select
+                        id="cod-situacao"
+                        v-model="codSituacao"
+                    >
+                        <option value="">Todos</option>
+                        <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
+                            {{ situacao.nome }}
+                        </option>
+                    </select>
+                    <p id="erro-periodo" v-if="erroPeriodo" role="alert">
+                        {{ erroPeriodo }}
+                    </p>
+                    <button>Aplicar Filtros</button>
+                </form>
+        
+                <p v-if="buscandoEventos" role="status">
+                    Buscando eventos...
+                </p>
+                <p v-else-if="erroEventos" role="alert">
+                    {{ erroEventos }}
+                </p>
+        
+                <p v-if="resultadoEventos" role="status">
+                    Ultima consulta concluída:
+                    {{ resultadoEventos.dados.length }} evento(s) nesta página.
+                </p>
+            </section>
+        
+            <section v-if="resultadoEventos" aria-labelledby="titulo-resultados" class="agenda-resultados">
+              <h2 id="titulo-resultados">Eventos</h2>
+        
+              <p v-if="resultadoEventos.dados.length === 0">
+                Nenhum evento encontrado na última consulta concluída.
+              </p>
+        
+              <ul v-else class="lista-eventos">
+                <li
+                  v-for="evento in resultadoEventos.dados"
+                  :key="evento.id"
+                >
+                  <article class="evento-card">
+                    <p>
+                      Início:
+                      <time
+                        v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+                        :datetime="evento.dataHoraInicio"
+                      >
+                        {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+                      </time>
+                      <span v-else>Data e horário de início não informado.</span>
+                    </p>
+        
+                    <p>
+                      Término:
+                      <time
+                          v-if="formatarDataHoraEvento(evento.dataHoraFim)"
+                          :datetime="evento.dataHoraFim"
+                      >
+                          {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+                      </time>
+                      <span v-else>Horário de término não informado.</span>
+                    </p>
+                    <h3>
+                      <RouterLink :to="{
+                            name: 'EventoDetalhe',
+                            params: { id: evento.id },
+                            query: route.query
+                        }"
+                      >
+                        {{ obterTituloEvento(evento) }}
+                      </RouterLink>
+                    </h3>
+        
+                    <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
+                    <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+                  </article>
+                </li>
+              </ul>
+        
+              <nav aria-label="Paginação dos eventos" class="paginacao">
+                <button type="button" :disabled="buscandoEventos || paginaAnterior === null" @click="mudarPagina(paginaAnterior)">Anterior</button>
+        
+                <span>Página {{ paginaAtual }}</span>
+        
+                <button type="button" :disabled="buscandoEventos || proximaPagina === null" @click="mudarPagina(proximaPagina)">Próxima</button>
+              </nav>
+            </section>
+        </div>
 
-        <p v-if="carregando" role="status">
-            Carregando...
-        </p>
-        <p v-else-if="mensagemErro" role="alert">
-            {{ mensagemErro }}
-
-            <button @click="carregarSituacoes">Tentar novamente</button>
-        </p>
-        <p v-else-if="situacoes.length === 0" role="status">
-            Nenhuma situação disponível.
-        </p>
-
-        <p v-if="erroUrl" role="alert">
-            {{ erroUrl }}
-        </p>
-
-        <form @submit.prevent="aplicarFiltros">
-            <label for="data-inicio">Data Inicial</label>
-            <input
-                id="data-inicio"
-                v-model="dataInicio"
-                type="date"
-                :aria-invalid="Boolean(erroPeriodo)"
-                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-            />
-            <label for="data-fim">Data Final</label>
-            <input
-                id="data-fim"
-                v-model="dataFim"
-                type="date"
-                :aria-invalid="Boolean(erroPeriodo)"
-                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-            />
-            <label for="cod-situacao">Situação</label>
-            <select
-                id="cod-situacao"
-                v-model="codSituacao"
-            >
-                <option value="">Todos</option>
-                <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
-                    {{ situacao.nome }}
-                </option>
-            </select>
-            <p id="erro-periodo" v-if="erroPeriodo" role="alert">
-                {{ erroPeriodo }}
-            </p>
-            <button>Aplicar Filtros</button>
-        </form>
-
-        <p v-if="buscandoEventos" role="status">
-            Buscando eventos...
-        </p>
-        <p v-else-if="erroEventos" role="alert">
-            {{ erroEventos }}
-        </p>
-
-        <p v-if="resultadoEventos" role="status">
-            Ultima consulta concluída:
-            {{ resultadoEventos.dados.length }} evento(s) nesta página.
-        </p>
-    </section>
-
-    <section v-if="resultadoEventos" aria-labelledby="titulo-resultados">
-      <h2 id="titulo-resultados">Eventos da última consulta</h2>
-
-      <p v-if="resultadoEventos.dados.length === 0">
-        Nenhum evento encontrado na última consulta concluída.
-      </p>
-
-      <ul v-else class="lista-eventos">
-        <li
-          v-for="evento in resultadoEventos.dados"
-          :key="evento.id"
-        >
-          <article class="evento-card">
-            <p>
-              Início:
-              <time
-                v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
-                :datetime="evento.dataHoraInicio"
-              >
-                {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
-              </time>
-              <span v-else>Data e horário de início não informado.</span>
-            </p>
-
-            <p>
-              Término:
-              <time
-                  v-if="formatarDataHoraEvento(evento.dataHoraFim)"
-                  :datetime="evento.dataHoraFim"
-              >
-                  {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-              </time>
-              <span v-else>Horário de término não informado.</span>
-            </p>
-            <h3>
-              <RouterLink :to="{
-                    name: 'EventoDetalhe',
-                    params: { id: evento.id },
-                    query: route.query
-                }"
-              >
-                {{ obterTituloEvento(evento) }}
-              </RouterLink>
-            </h3>
-
-            <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-            <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
-          </article>
-        </li>
-      </ul>
-
-      <nav aria-label="Paginação dos eventos" class="paginacao">
-        <button type="button" :disabled="buscandoEventos || paginaAnterior === null" @click="mudarPagina(paginaAnterior)">Anterior</button>
-
-        <span>Página {{ paginaAtual }}</span>
-
-        <button type="button" :disabled="buscandoEventos || proximaPagina === null" @click="mudarPagina(proximaPagina)">Próxima</button>
-      </nav>
-    </section>
+    </div>
 </template>
 
 <script setup>
@@ -315,6 +323,28 @@ carregarSituacoes();
 </script>
 
 <style scoped>
+.agenda {
+    display: grid;
+    gap: var(--space-24);
+}
+
+.agenda-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-24);
+}
+
+.agenda-filtros,
+.agenda-resultados {
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .agenda-layout {
+        grid-template-columns: 272px minmax(0, 1fr);
+    }
+}
 
     /* Estilo para o filtro */
     form {
