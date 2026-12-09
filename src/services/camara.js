@@ -1,3 +1,5 @@
+import { calcularEsperaRetryAfter } from '@/utils/http';
+
 const BASE_URL = 'https://dadosabertos.camara.leg.br/api/v2'
 const DURACAO_CACHE_SITUACOES = 24 * 60 * 60 * 1000;
 const DURACAO_CACHE_EVENTOS = 5 * 60 * 1000;
@@ -26,6 +28,14 @@ export async function listarSituacoesEvento() {
             credentials: "omit",
             signal: sinal,
         });
+
+        if (response.status === 429) {
+            let erro = new Error('Limite temporário e consultas.');
+
+            erro.status = 429;
+            erro.retryAfterMs = calcularEsperaRetryAfter(response.headers.get('Retry-After'));
+            throw erro;
+        }
 
         // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
