@@ -7,6 +7,7 @@ let cacheSituacoes = null;
 
 // Função para listar as situações de evento
 export async function listarSituacoesEvento() {
+    // Verifica se há dados em cache e se ainda são válidos
     if (
         cacheSituacoes &&
         Date.now() < cacheSituacoes.expiraEm
@@ -17,6 +18,7 @@ export async function listarSituacoesEvento() {
     const sinal = AbortSignal.timeout(10_000);
 
     try {
+        // Faz a requisição para a API de situações de evento
         const response = await fetch(`${BASE_URL}/referencias/situacoesEvento`, {
             headers: {
                 Accept: "application/json",
@@ -25,18 +27,23 @@ export async function listarSituacoesEvento() {
             signal: sinal,
         });
 
+        // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
             throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
         }
 
+        // Converte a resposta da API para JSON
         const data = await response.json();
 
+        // Valida se os dados retornados pela API estão no formato esperado (objeto com propriedade "dados" que é um array)
         if (!data || !Array.isArray(data.dados)) {
             throw new Error('A API retornou situações em um formato inesperado.');
         }
 
+        // Mapeia os itens retornados pela API para garantir que cada item seja um objeto válido com propriedades "cod" e "nome" válidas
         const situacoes = data.dados.map((item) => {
 
+            // Valida se o item é um objeto e se possui as propriedades "cod" e "nome" válidas
             if (!item || typeof item !== 'object') {
                 throw new Error(`
                     A API retornou uma situação com dados inesperados: ${JSON.stringify(item)}
@@ -51,23 +58,28 @@ export async function listarSituacoesEvento() {
                 );
             }
 
+            // Retorna um novo objeto com as propriedades do item original, mas com o nome limpo (sem espaços em branco no início e no final)
             return {
                 ...item,
                 nome: item.nome.trim()
             };
         });
 
+        // Armazena os dados de situações no cache com a data de expiração definida
         cacheSituacoes = {
             dados: situacoes,
             expiraEm: Date.now() + DURACAO_CACHE_SITUACOES,
         };
 
+        // Retorna uma cópia estruturada dos dados de situações para evitar mutações externas
         return structuredClone(situacoes);
     } catch (erro) {
+        // Se a operação foi abortada, lança o motivo do abortamento
         if (sinal.aborted) {
             throw sinal.reason;
         }
 
+        // Lança o erro capturado durante a operação de busca
         throw erro;
     }
 }
