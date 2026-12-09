@@ -6,7 +6,7 @@
         </header>
         <div class="agenda-layout">
             <section class="agenda-filtros" aria-labelledby="titulo-filtros">
-                <h1 id="titulo-filtros">Filtros</h1>
+                <h2 id="titulo-filtros">Filtros</h2>
         
                 <p v-if="carregando" role="status">
                     Carregando...
