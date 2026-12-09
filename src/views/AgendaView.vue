@@ -7,127 +7,113 @@
         <div class="agenda-layout">
             <section class="agenda-filtros" aria-labelledby="titulo-filtros">
                 <h2 id="titulo-filtros">Filtros</h2>
-        
+
                 <p v-if="carregando" role="status">
                     Carregando...
                 </p>
                 <p v-else-if="mensagemErro" role="alert">
                     {{ mensagemErro }}
-        
+
                     <button @click="carregarSituacoes">Tentar novamente</button>
                 </p>
                 <p v-else-if="situacoes.length === 0" role="status">
                     Nenhuma situação disponível.
                 </p>
-        
+
                 <p v-if="erroUrl" role="alert">
                     {{ erroUrl }}
                 </p>
-        
-                <form @submit.prevent="aplicarFiltros">
-                    <label for="data-inicio">Data Inicial</label>
-                    <input
-                        id="data-inicio"
-                        v-model="dataInicio"
-                        type="date"
-                        :aria-invalid="Boolean(erroPeriodo)"
-                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-                    />
-                    <label for="data-fim">Data Final</label>
-                    <input
-                        id="data-fim"
-                        v-model="dataFim"
-                        type="date"
-                        :aria-invalid="Boolean(erroPeriodo)"
-                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-                    />
-                    <label for="cod-situacao">Situação</label>
-                    <select
-                        id="cod-situacao"
-                        v-model="codSituacao"
-                    >
-                        <option value="">Todos</option>
-                        <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
-                            {{ situacao.nome }}
-                        </option>
-                    </select>
+
+                <form @submit.prevent="aplicarFiltros" class="form-filtros">
+                    <div class="campo-filtro">
+                        <label for="data-inicio">Data Inicial</label>
+                        <input id="data-inicio" v-model="dataInicio" type="date" :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined" />
+                    </div>
+                    <div class="campo-filtro">
+                        <label for="data-fim">Data Final</label>
+                        <input id="data-fim" v-model="dataFim" type="date" :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined" />
+                    </div>
+                    <div class="campo-filtro">
+                        <label for="cod-situacao">Situação</label>
+                        <select id="cod-situacao" v-model="codSituacao">
+                            <option value="">Todos</option>
+                            <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
+                                {{ situacao.nome }}
+                            </option>
+                        </select>
+                    </div>
                     <p id="erro-periodo" v-if="erroPeriodo" role="alert">
                         {{ erroPeriodo }}
                     </p>
-                    <button>Aplicar Filtros</button>
+                    <button type="submit" class="botao-aplicar">Aplicar Filtros</button>
                 </form>
-        
+            </section>
+
+            <section aria-labelledby="titulo-resultados" class="agenda-resultados">
+                <h2 id="titulo-resultados">Eventos</h2>
+
                 <p v-if="buscandoEventos" role="status">
                     Buscando eventos...
                 </p>
                 <p v-else-if="erroEventos" role="alert">
                     {{ erroEventos }}
                 </p>
-        
+
                 <p v-if="resultadoEventos" role="status">
                     Ultima consulta concluída:
                     {{ resultadoEventos.dados.length }} evento(s) nesta página.
                 </p>
-            </section>
-        
-            <section v-if="resultadoEventos" aria-labelledby="titulo-resultados" class="agenda-resultados">
-              <h2 id="titulo-resultados">Eventos</h2>
-        
-              <p v-if="resultadoEventos.dados.length === 0">
-                Nenhum evento encontrado na última consulta concluída.
-              </p>
-        
-              <ul v-else class="lista-eventos">
-                <li
-                  v-for="evento in resultadoEventos.dados"
-                  :key="evento.id"
-                >
-                  <article class="evento-card">
-                    <p>
-                      Início:
-                      <time
-                        v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
-                        :datetime="evento.dataHoraInicio"
-                      >
-                        {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
-                      </time>
-                      <span v-else>Data e horário de início não informado.</span>
-                    </p>
-        
-                    <p>
-                      Término:
-                      <time
-                          v-if="formatarDataHoraEvento(evento.dataHoraFim)"
-                          :datetime="evento.dataHoraFim"
-                      >
-                          {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-                      </time>
-                      <span v-else>Horário de término não informado.</span>
-                    </p>
-                    <h3>
-                      <RouterLink :to="{
-                            name: 'EventoDetalhe',
-                            params: { id: evento.id },
-                            query: route.query
-                        }"
-                      >
-                        {{ obterTituloEvento(evento) }}
-                      </RouterLink>
-                    </h3>
-        
-                    <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-                    <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
-                  </article>
-                </li>
-              </ul>
-        
-              <nav aria-label="Paginação dos eventos" class="paginacao">
-                <button type="button" :disabled="buscandoEventos || paginaAnterior === null" @click="mudarPagina(paginaAnterior)">Anterior</button>
-        
-                <span>Página {{ paginaAtual }}</span>
-        
-                <button type="button" :disabled="buscandoEventos || proximaPagina === null" @click="mudarPagina(proximaPagina)">Próxima</button>
-              </nav>
+
+                <p v-if="resultadoEventos.dados.length === 0">
+                    Nenhum evento encontrado na última consulta concluída.
+                </p>
+
+                <ul v-else class="lista-eventos">
+                    <li v-for="evento in resultadoEventos.dados" :key="evento.id">
+                        <article class="evento-card">
+                            <p>
+                                Início:
+                                <time v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+                                    :datetime="evento.dataHoraInicio">
+                                    {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+                                </time>
+                                <span v-else>Data e horário de início não informado.</span>
+                            </p>
+
+                            <p>
+                                Término:
+                                <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
+                                    {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+                                </time>
+                                <span v-else>Horário de término não informado.</span>
+                            </p>
+                            <h3>
+                                <RouterLink :to="{
+                                    name: 'EventoDetalhe',
+                                    params: { id: evento.id },
+                                    query: route.query
+                                }">
+                                    {{ obterTituloEvento(evento) }}
+                                </RouterLink>
+                            </h3>
+
+                            <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
+                            <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+                        </article>
+                    </li>
+                </ul>
+
+                <nav aria-label="Paginação dos eventos" class="paginacao">
+                    <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
+                        @click="mudarPagina(paginaAnterior)">Anterior</button>
+
+                    <span>Página {{ paginaAtual }}</span>
+
+                    <button type="button" :disabled="buscandoEventos || proximaPagina === null"
+                        @click="mudarPagina(proximaPagina)">Próxima</button>
+                </nav>
             </section>
         </div>
 
@@ -201,7 +187,7 @@ const consultarEventos = async (filtros, pagina) => {
 
     try {
         const resultado = await listarEventos(
-            {...filtros, pagina},
+            { ...filtros, pagina },
             { signal: controlador.signal }
         );
 
@@ -278,37 +264,37 @@ const navigateForConsulta = async (filtros, pagina) => {
 }
 
 const aplicarFiltros = async () => {
-  erroPeriodo.value = validarPeriodo(
-    dataInicio.value,
-    dataFim.value
-  );
+    erroPeriodo.value = validarPeriodo(
+        dataInicio.value,
+        dataFim.value
+    );
 
-  if (erroPeriodo.value) return;
+    if (erroPeriodo.value) return;
 
-  await navigateForConsulta({
-    dataInicio: dataInicio.value,
-    dataFim: dataFim.value,
-    codSituacao: codSituacao.value
-  }, 1)
+    await navigateForConsulta({
+        dataInicio: dataInicio.value,
+        dataFim: dataFim.value,
+        codSituacao: codSituacao.value
+    }, 1)
 };
 
 const mudarPagina = async (pagina) => {
-  if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
-  await navigateForConsulta(filtrosAplicados.value, pagina)
+    if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
+    await navigateForConsulta(filtrosAplicados.value, pagina)
 };
 
 const paginaAnterior = computed(() =>
-  obterPaginaNosLinks(
-      resultadoEventos.value?.links ?? [],
-      'previous'
-  )
+    obterPaginaNosLinks(
+        resultadoEventos.value?.links ?? [],
+        'previous'
+    )
 );
 
 const proximaPagina = computed(() =>
-  obterPaginaNosLinks(
-    resultadoEventos.value?.links ?? [],
-    'next'
-  )
+    obterPaginaNosLinks(
+        resultadoEventos.value?.links ?? [],
+        'next'
+    )
 );
 
 watch(() => route.query, restoreConsultaDaUrl, { immediate: true });
@@ -340,82 +326,112 @@ carregarSituacoes();
     min-width: 0;
 }
 
+/* Estilo para o filtro */
+.form-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+}
+
+.campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+}
+
+.campo-filtro label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    color: var(--text-secondary);
+}
+
+.campo-filtro input,
+.campo-filtro select {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-8);
+    border: 1px solid var(--color-gray);
+}
+
+.botao-aplicar {
+    width: 100%;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 400;
+    border: none;
+}
+
+.campo-filtro input,
+.campo-filtro select,
+.botao-aplicar {
+    min-height: 3rem;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.campo-filtro p#erro-periodo {
+    color: rgb(212, 29, 29);
+    font-size: 0.875rem;
+}
+
+/* Estilo para a lista de eventos */
+.lista-eventos {
+    display: grid;
+    grid-template-columns: 1fr;
+    list-style-type: none;
+    padding: var(--space-16) 0;
+    gap: var(--space-16);
+}
+
+.lista-eventos .evento-card {
+    display: grid;
+    grid-template-columns: 1fr;
+    background-color: var(--color-white);
+    padding: var(--space-20);
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
+    gap: var(--space-12);
+}
+
+.lista-eventos .evento-card h3,
+.lista-eventos .evento-card p {
+    overflow-wrap: anywhere;
+    margin: 0;
+}
+
+/* Estilo paginacao */
+.paginacao {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8)
+}
+
+.paginacao button[type=button] {
+    height: 44px
+}
+
+@media (min-width: 640px) {
+    .form-filtros {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-20);
+    }
+
+    .form-filtros > #erro-periodo,
+    .form-filtros > .botao-aplicar {
+        grid-column: 1 / -1;
+    }
+}
+
 @media (min-width: 1024px) {
     .agenda-layout {
         grid-template-columns: 272px minmax(0, 1fr);
     }
+
+    .form-filtros {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
 }
-
-    /* Estilo para o filtro */
-    form {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-8);
-    }
-
-    form label {
-        font-size: 0.875rem;
-        font-weight: 400;
-        line-height: 1.25rem;
-        color: var(--text-secondary);
-    }
-
-    form input, form select, form button {
-        min-height: 3rem;
-        border-radius: 8px;
-        font: inherit;
-    }
-
-    form input, form select {
-        padding: var(--space-8);
-        border: 1px solid var(--color-gray);
-    }
-
-    form button {
-        background-color: var(--color-primary);
-        color: var(--color-white);
-        font-weight: 400;
-        border: none;
-    }
-
-    form p#erro-periodo {
-        color: rgb(212, 29, 29);
-        font-size: 0.875rem;
-    }
-
-    /* Estilo para a lista de eventos */
-    .lista-eventos {
-      display: grid;
-      grid-template-columns: 1fr;
-      list-style-type: none;
-      padding: var(--space-16) 0;
-      gap: var(--space-16);
-    }
-
-    .lista-eventos .evento-card {
-      display: grid;
-      grid-template-columns: 1fr;
-      background-color: var(--color-white);
-      padding: var(--space-20);
-      border: 1px solid var(--color-gray);
-      border-radius: 8px;
-      gap: var(--space-12);
-    }
-
-    .lista-eventos .evento-card h3, .lista-eventos .evento-card p {
-      overflow-wrap: anywhere;
-      margin: 0;
-    }
-
-    /* Estilo paginacao */
-    .paginacao {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: var(--space-8)
-    }
-
-    .paginacao button[type=button] {
-      height: 44px
-    }
 </style>
