@@ -148,6 +148,14 @@ export async function listarEventos(
             signal: sinal,
         });
 
+        if (response.status === 429) {
+            let erro = new Error('Limite temporário e consultas.');
+
+            erro.status = 429;
+            erro.retryAfterMs = calcularEsperaRetryAfter(response.headers.get('Retry-After'));
+            throw erro;
+        }
+
         if (!response.ok) { // Verifica se a resposta da API não foi bem-sucedida
             // Lança um erro com informações sobre o status da resposta
             throw new Error(
@@ -230,6 +238,14 @@ export async function obterEvento(id, { signal } = {}) {
             credentials: "omit",
             signal: sinal,
         });
+
+        if (response.status === 429) {
+            let erro = new Error('Limite temporário e consultas.');
+
+            erro.status = 429;
+            erro.retryAfterMs = calcularEsperaRetryAfter(response.headers.get('Retry-After'));
+            throw erro;
+        }
 
         // Verifica se a resposta da API retornou um status 404 (evento não encontrado)
         if (response.status === 404) {
