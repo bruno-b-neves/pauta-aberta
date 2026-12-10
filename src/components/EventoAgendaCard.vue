@@ -26,13 +26,6 @@ defineProps({
                 </time>
                 <span v-else>Data e horário de início não informado.</span>
             </p>
-            <p>
-                Término:
-                <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
-                    {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-                </time>
-                <span v-else>Horário de término não informado.</span>
-            </p>
         </div>
         <div class="evento-card-conteudo">
             <h3>
@@ -46,6 +39,13 @@ defineProps({
             </h3>
             <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
             <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+            <p>
+                Término:
+                <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
+                    {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+                </time>
+                <span v-else>Horário de término não informado.</span>
+            </p>
         </div>
     </article>
 </template>
@@ -59,6 +59,11 @@ defineProps({
 .evento-card-horario {
   font-size: 0.875rem;
   line-height: 1.25rem;
+}
+
+.evento-card-conteudo {
+    display: grid;
+    gap: var(--space-12);
 }
 
 .evento-card {

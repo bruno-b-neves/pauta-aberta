@@ -73,7 +73,7 @@
 
                     <ul v-else class="lista-eventos">
                         <li v-for="evento in resultadoEventos.dados" :key="evento.id">
-                            <EventoAgendaCard :evento="evento" :consulta="route.consulta" />
+                            <EventoAgendaCard :evento="evento" :consulta="route.query" />
                         </li>
                     </ul>
 
@@ -94,7 +94,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { RouterLink, useRouter, useRoute, isNavigationFailure, NavigationFailureType } from 'vue-router';
+import { useRouter, useRoute, isNavigationFailure, NavigationFailureType } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
