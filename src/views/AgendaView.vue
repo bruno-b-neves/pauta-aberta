@@ -1,71 +1,111 @@
 <template>
-    <section>
-        <h1>Encontre um evento público</h1>
-        <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
+    <div class="agenda">
+        <header>
+            <h1>Encontre um evento público</h1>
+            <p>Consulta à agenda da Câmara. Salvar não realiza inscrição.</p>
+        </header>
+        <div class="agenda-layout">
+            <section class="agenda-filtros" aria-labelledby="titulo-filtros">
+                <h2 id="titulo-filtros">Filtros</h2>
 
-        <p v-if="carregando" role="status">
-            Carregando...
-        </p>
-        <p v-else-if="mensagemErro" role="alert">
-            {{ mensagemErro }}
+                <p v-if="carregando" role="status">
+                    Carregando...
+                </p>
+                <p v-else-if="mensagemErro" role="alert">
+                    {{ mensagemErro }}
 
-            <button @click="carregarSituacoes">Tentar novamente</button>
-        </p>
-        <p v-else-if="situacoes.length === 0" role="status">
-            Nenhuma situação disponível.
-        </p>
+                    <button @click="carregarSituacoes">Tentar novamente</button>
+                </p>
+                <p v-else-if="situacoes.length === 0" role="status">
+                    Nenhuma situação disponível.
+                </p>
 
-        <form @submit.prevent="aplicarFiltros">
-            <label for="data-inicio">Data Inicial</label>
-            <input
-                id="data-inicio"
-                v-model="dataInicio"
-                type="date"
-                :aria-invalid="Boolean(erroPeriodo)"
-                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-            />
-            <label for="data-fim">Data Final</label>
-            <input
-                id="data-fim"
-                v-model="dataFim"
-                type="date"
-                :aria-invalid="Boolean(erroPeriodo)"
-                :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined"
-            />
-            <label for="cod-situacao">Situação</label>
-            <select
-                id="cod-situacao"
-                v-model="codSituacao"
-            >
-                <option value="">Todos</option>
-                <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
-                    {{ situacao.nome }}
-                </option>
-            </select>
-            <p id="erro-periodo" v-if="erroPeriodo" role="alert">
-                {{ erroPeriodo }}
-            </p>
-            <button>Aplicar Filtros</button>
-        </form>
+                <p v-if="erroUrl" role="alert">
+                    {{ erroUrl }}
+                </p>
 
-        <p v-if="buscandoEventos" role="status">
-            Buscando eventos...
-        </p>
-        <p v-else-if="erroEventos" role="alert">
-            {{ erroEventos }}
-        </p>
+                <form @submit.prevent="aplicarFiltros" class="form-filtros">
+                    <div class="campo-filtro">
+                        <label for="data-inicio">Data Inicial</label>
+                        <input id="data-inicio" v-model="dataInicio" type="date" :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined" />
+                    </div>
+                    <div class="campo-filtro">
+                        <label for="data-fim">Data Final</label>
+                        <input id="data-fim" v-model="dataFim" type="date" :aria-invalid="Boolean(erroPeriodo)"
+                        :aria-describedby="erroPeriodo ? 'erro-periodo' : undefined" />
+                    </div>
+                    <div class="campo-filtro">
+                        <label for="cod-situacao">Situação</label>
+                        <select id="cod-situacao" v-model="codSituacao">
+                            <option value="">Todos</option>
+                            <option v-for="situacao in situacoes" :key="situacao.cod" :value="situacao.cod">
+                                {{ situacao.nome }}
+                            </option>
+                        </select>
+                    </div>
+                    <p id="erro-periodo" v-if="erroPeriodo" role="alert">
+                        {{ erroPeriodo }}
+                    </p>
+                    <button type="submit" class="botao-aplicar">Aplicar Filtros</button>
+                </form>
+            </section>
 
-        <p v-if="resultadoEventos" role="status">
-            Ultima consulta concluída:
-            {{ resultadoEventos.dados.length }} evento(s) nesta página.
-        </p>
-    </section>
+            <section aria-labelledby="titulo-resultados" class="agenda-resultados">
+                <h2 id="titulo-resultados">Eventos</h2>
+
+                <p v-if="buscandoEventos" role="status">
+                    Buscando eventos...
+                </p>
+                <p v-else-if="erroEventos" role="alert">
+                    {{ erroEventos }}
+                </p>
+
+                <template v-if="resultadoEventos">
+                    <p v-if="resultadoEventos" role="status">
+                        Ultima consulta concluída:
+                        {{ resultadoEventos.dados.length }} evento(s) nesta página.
+                    </p>
+
+                    <p v-if="resultadoEventos.dados.length === 0">
+                        Nenhum evento encontrado na última consulta concluída.
+                    </p>
+
+                    <ul v-else class="lista-eventos">
+                        <li v-for="evento in resultadoEventos.dados" :key="evento.id">
+                            <EventoAgendaCard :evento="evento" :consulta="route.query" />
+                        </li>
+                    </ul>
+
+                    <nav aria-label="Paginação dos eventos" class="paginacao">
+                        <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
+                            @click="mudarPagina(paginaAnterior)">Anterior</button>
+
+                        <span>Página {{ paginaAtual }}</span>
+
+                        <button type="button" :disabled="buscandoEventos || proximaPagina === null"
+                            @click="mudarPagina(proximaPagina)">Próxima</button>
+                    </nav>
+                </template>
+            </section>
+        </div>
+    </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
+import { useRouter, useRoute, isNavigationFailure, NavigationFailureType } from 'vue-router';
+
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
 import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
+import { obterPaginaNosLinks } from '@/utils/paginacao';
+import { criarQueryAgenda, readQueryAgenda } from '@/utils/consultaAgenda';
+
+import EventoAgendaCard from '@/components/EventoAgendaCard.vue';
+
+const router = useRouter();
+const route = useRoute();
+const erroUrl = ref('');
 
 const situacoes = ref([]);
 const carregando = ref(true);
@@ -76,6 +116,10 @@ const buscandoEventos = ref(false);
 const erroEventos = ref('');
 
 let numeroConsulta = 0;
+let controladorConsulta = null;
+
+const paginaAtual = ref(1);
+const filtrosAplicados = ref(null);
 
 const periodoInicial = criarPeriodoInicial();
 const dataInicio = ref(periodoInicial.dataInicio);
@@ -83,8 +127,6 @@ const dataFim = ref(periodoInicial.dataFim);
 const codSituacao = ref('');
 
 const erroPeriodo = ref('');
-
-
 
 const carregarSituacoes = () => {
     carregando.value = true;
@@ -96,12 +138,103 @@ const carregarSituacoes = () => {
         })
         .catch(erro => {
             console.error('Falha ao consultar situações:', erro);
-            mensagemErro.value = 'Falha ao consultar situações. Tente novamente mais tarde.';
+            mensagemErro.value = erro?.name === 'TimeoutError'
+                ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
+                : 'Falha ao consultar situações. Tente novamente mais tarde.';
         })
         .finally(() => {
             carregando.value = false;
         })
 };
+
+const consultarEventos = async (filtros, pagina) => {
+    const consultaAtual = ++numeroConsulta;
+
+    controladorConsulta?.abort();
+
+    const controlador = new AbortController();
+    controladorConsulta = controlador;
+
+    buscandoEventos.value = true;
+    erroEventos.value = '';
+
+    try {
+        const resultado = await listarEventos(
+            { ...filtros, pagina },
+            { signal: controlador.signal }
+        );
+
+        if (consultaAtual !== numeroConsulta) return;
+
+        resultadoEventos.value = resultado;
+        paginaAtual.value = pagina;
+        filtrosAplicados.value = { ...filtros };
+
+    } catch (erro) {
+        if (erro?.name === 'AbortError') return;
+        if (consultaAtual === numeroConsulta) {
+            console.error('Falha ao consultar eventos:', erro);
+
+            erroEventos.value = erro?.name === 'TimeoutError'
+                ? 'A consulta demorou mais que o esperado. Tente novamente.'
+                : 'Não foi possível atualizar os eventos. Tente novamente.';
+        }
+    } finally {
+        if (consultaAtual === numeroConsulta) {
+            buscandoEventos.value = false;
+            controladorConsulta = null;
+        }
+    }
+}
+
+const restoreConsultaDaUrl = async (query) => {
+    numeroConsulta++;
+    controladorConsulta?.abort();
+    controladorConsulta = null;
+
+    buscandoEventos.value = false;
+
+    if (route.name !== 'Agenda') return;
+
+    erroUrl.value = '';
+    erroPeriodo.value = '';
+    erroEventos.value = '';
+
+    try {
+        if (Object.keys(query).length === 0) {
+            await router.replace({
+                query: criarQueryAgenda({
+                    dataInicio: periodoInicial.dataInicio,
+                    dataFim: periodoInicial.dataFim,
+                    codSituacao: ''
+                }, 1),
+            });
+
+            return;
+        }
+
+        const { filtros, pagina } = readQueryAgenda(query);
+
+        dataInicio.value = filtros.dataInicio;
+        dataFim.value = filtros.dataFim;
+        codSituacao.value = filtros.codSituacao;
+
+        await consultarEventos(filtros, pagina);
+    } catch (erro) {
+        erroUrl.value = erro.message
+    }
+};
+
+const navigateForConsulta = async (filtros, pagina) => {
+    let falha = await router.push({
+        name: 'Agenda',
+        query: criarQueryAgenda(filtros, pagina),
+    })
+
+    if (isNavigationFailure(falha, NavigationFailureType.duplicated)) {
+        await restoreConsultaDaUrl(route.query);
+    }
+}
 
 const aplicarFiltros = async () => {
     erroPeriodo.value = validarPeriodo(
@@ -111,72 +244,153 @@ const aplicarFiltros = async () => {
 
     if (erroPeriodo.value) return;
 
-    const consultaAtual = ++numeroConsulta;
+    await navigateForConsulta({
+        dataInicio: dataInicio.value,
+        dataFim: dataFim.value,
+        codSituacao: codSituacao.value
+    }, 1)
+};
 
-    buscandoEventos.value = true;
-    erroEventos.value = '';
+const mudarPagina = async (pagina) => {
+    if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
+    await navigateForConsulta(filtrosAplicados.value, pagina)
+};
 
-    try {
-        const resultado = await listarEventos({
-            dataInicio: dataInicio.value,
-            dataFim: dataFim.value,
-            codSituacao: codSituacao.value,
-            pagina: 1
-        });
+const paginaAnterior = computed(() =>
+    obterPaginaNosLinks(
+        resultadoEventos.value?.links ?? [],
+        'previous'
+    )
+);
 
-        if (consultaAtual !== numeroConsulta) return;
+const proximaPagina = computed(() =>
+    obterPaginaNosLinks(
+        resultadoEventos.value?.links ?? [],
+        'next'
+    )
+);
 
-        resultadoEventos.value = resultado;
-    } catch (erro) {
-        if (consultaAtual === numeroConsulta) {
-            console.error('Falha ao consultar eventos:', erro);
+watch(() => route.query, restoreConsultaDaUrl, { immediate: true });
 
-            erroEventos.value = 'Não foi possível consultar eventos. Tente aplicar os filtros novamente.';
-        }
-    } finally {
-        if (consultaAtual === numeroConsulta) {
-            buscandoEventos.value = false;
-        }
-    }
-}
+onBeforeUnmount(() => {
+    numeroConsulta++;
+    controladorConsulta?.abort();
+    controladorConsulta = null;
+});
 
 carregarSituacoes();
 </script>
 
 <style scoped>
-    form {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-8);
+.agenda {
+    display: grid;
+    gap: var(--space-24);
+}
+
+.agenda-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-24);
+}
+
+.agenda-filtros,
+.agenda-resultados {
+    min-width: 0;
+}
+
+/* Estilo para o filtro */
+.form-filtros {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+}
+
+.campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+}
+
+.campo-filtro label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.25rem;
+    color: var(--text-secondary);
+}
+
+.campo-filtro input,
+.campo-filtro select {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-8);
+    border: 1px solid var(--color-gray);
+}
+
+.botao-aplicar {
+    width: 100%;
+    background-color: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 400;
+    border: none;
+    cursor: pointer;
+}
+
+.campo-filtro input,
+.campo-filtro select,
+.botao-aplicar {
+    min-height: 3rem;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.form-filtros > #erro-periodo {
+    color: rgb(212, 29, 29);
+    font-size: 0.875rem;
+}
+
+/* Estilo para a lista de eventos */
+.lista-eventos {
+    display: grid;
+    grid-template-columns: 1fr;
+    list-style-type: none;
+    padding: var(--space-16) 0;
+    gap: var(--space-16);
+}
+
+
+/* Estilo paginacao */
+.paginacao {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8)
+}
+
+.paginacao button[type=button] {
+    height: 44px
+}
+
+@media (min-width: 640px) {
+    .form-filtros {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-20);
     }
 
-    form label {
-        font-size: 0.875rem;
-        font-weight: 400;
-        line-height: 1.25rem;
-        color: var(--text-secondary);
+    .form-filtros > #erro-periodo,
+    .form-filtros > .botao-aplicar {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (min-width: 1024px) {
+    .agenda-layout {
+        grid-template-columns: 272px minmax(0, 1fr);
     }
 
-    form input, form select, form button {
-        min-height: 3rem;
-        border-radius: 8px;
-        font: inherit;
+    .form-filtros {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
     }
-
-    form input, form select {
-        padding: var(--space-8);
-        border: 1px solid var(--color-gray);
-    }
-
-    form button {
-        background-color: var(--color-primary);
-        color: var(--color-white);
-        font-weight: 400;
-        border: none;
-    }
-
-    form p#erro-periodo {
-        color: rgb(212, 29, 29);
-        font-size: 0.875rem;
-    }
+}
 </style>

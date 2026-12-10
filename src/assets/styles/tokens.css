@@ -7,6 +7,8 @@
     --color-white: #FFFFFF;
     --color-gray: #64748B;
     --color-gray-dark: #12243A;
+    --color-error: #B42318;
+    --color-error-light: #FEF3F2;
 
     --text-gray-dark: var(--color-gray-dark);
     --text-white: var(--color-white);
