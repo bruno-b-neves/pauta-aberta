@@ -169,28 +169,29 @@ onBeforeUnmount(() => {
       
       <div class="detalhe-layout">
         <div class="detalhe-acompanhar">
-
-      </div>
-        <h2>Acompanhar</h2>
-        
-        <button type="button" class="botao-salvar" :disabled="estaSalvo(evento.id)" @click="salvarDetalhe">
-          {{ estaSalvo(evento.id) ? 'Salvo' : 'Salvar neste navegador' }}
-        </button>
-        <p
-          v-if="resultadoSalvar"
-          :role="resultadoSalvar.sucesso ? 'status' : 'alert'"
-        >
-          {{ resultadoSalvar.mensagem }}
-        </p>
-        <p v-if="avisoPersistencia" role="alert">
-          {{ avisoPersistencia }}
-        </p>
-        <p>Salvar mantém uma referência neste navegador. Não realiza inscrição nem confirma presença.</p>
+          <h2>Acompanhar</h2>
+          
+          <h2>Local do encontro</h2>
+          <p>{{ localEvento || 'Local não informado' }}</p>
+          
+          <button type="button" class="botao-salvar" :disabled="estaSalvo(evento.id)" @click="salvarDetalhe">
+            {{ estaSalvo(evento.id) ? 'Salvo' : 'Salvar neste navegador' }}
+          </button>
+          <p
+            v-if="resultadoSalvar"
+            :role="resultadoSalvar.sucesso ? 'status' : 'alert'"
+          >
+            {{ resultadoSalvar.mensagem }}
+          </p>
+          <p v-if="avisoPersistencia" role="alert">
+            {{ avisoPersistencia }}
+          </p>
+          <p>Salvar mantém uma referência neste navegador. Não realiza inscrição nem confirma presença.</p>
+        </div>
         <div class="detalhe-conteudo">
           <h2>Sobre o encontro</h2>
           <p class="descricao-evento">{{ descricaoCompleta }}</p>
-          <h2>Local do encontro</h2>
-          <p>{{ localEvento || 'Local não informado' }}</p>
+
           <h2>Órgãos responsáveis</h2>
           <ul v-if="orgaosResponsaveis.length">
             <li v-for="orgao in orgaosResponsaveis" :key="orgao.id">
