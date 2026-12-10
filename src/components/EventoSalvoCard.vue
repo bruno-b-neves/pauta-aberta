@@ -2,6 +2,8 @@
 import { RouterLink } from 'vue-router';
 import { formatarDataHoraEvento } from '@/utils/datas';
 
+import SeloSituacao from '@/components/SeloSituacao.vue';
+
 defineProps({
     salvo: {
         type: Object,
@@ -34,7 +36,6 @@ const formatarCaptura = valor => {
 
 <template>
   <section>
-
     <article class="salvo-card">
         <h2>
             <RouterLink
@@ -58,14 +59,12 @@ const formatarCaptura = valor => {
             <span v-else>Não informado.</span>
         </p>
         <p>
-            Situação na cópia:
-            {{ salvo.situation || 'Não informada' }}
-        </p>
-        <p>
             Cópia salva em
             {{ formatarCaptura(salvo.capturedAt) }}
             — horário de Brasília.
         </p>
+
+        <SeloSituacao :nome="salvo.situation" />
 
         <button
             type="button"
@@ -75,7 +74,6 @@ const formatarCaptura = valor => {
             Remover
         </button>
     </article>
-    
   </section>
 </template>
 

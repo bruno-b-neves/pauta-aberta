@@ -3,6 +3,8 @@ import { RouterLink } from 'vue-router';
 import { formatarDataHoraEvento } from '@/utils/datas';
 import { obterTituloEvento } from '@/utils/eventos';
 
+import SeloSituacao from '@/components/SeloSituacao.vue';
+
 defineProps({
     evento: {
         type: Object,
@@ -38,7 +40,7 @@ defineProps({
                 </RouterLink>
             </h3>
             <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-            <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+            <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
             <p>
                 Término:
                 <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
