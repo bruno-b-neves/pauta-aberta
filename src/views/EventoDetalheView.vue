@@ -166,12 +166,15 @@ onBeforeUnmount(() => {
       </p>
       <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
       <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
-      
+      <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
+        Este Evento foi cancelado. A informação vem da fonte da agenda.
+      </p>
+
       <div class="detalhe-layout">
         <div class="detalhe-acompanhar">
           <h2>Acompanhar</h2>
           
-          <h2>Local do encontro</h2>
+          <h3>Local do encontro</h3>
           <p>{{ localEvento || 'Local não informado' }}</p>
           
           <button type="button" class="botao-salvar" :disabled="estaSalvo(evento.id)" @click="salvarDetalhe">
@@ -187,9 +190,6 @@ onBeforeUnmount(() => {
             {{ avisoPersistencia }}
           </p>
           <p>Salvar mantém uma referência neste navegador. Não realiza inscrição nem confirma presença.</p>
-           <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
-            Este Evento foi cancelado. A informação vem da fonte da agenda.
-          </p>
         </div>
         <div class="detalhe-conteudo">
           <h2>Sobre o encontro</h2>
@@ -228,6 +228,7 @@ onBeforeUnmount(() => {
 }
 
 .botao-salvar:disabled {
+  width: 100%;
   background-color: var(--color-light);
   border-color: var(--color-gray);
   color: var(--text-secondary);
@@ -255,6 +256,17 @@ onBeforeUnmount(() => {
 .detalhe-acompanhar,
 .detalhe-conteudo {
   min-width: 0;
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-gray);
+  border-radius: 8px;
+}
+
+.detalhe-acompanhar > *,
+.detalhe-conteudo > * {
+  margin-block: 0;
 }
 
 @media (min-width: 1024px) {
