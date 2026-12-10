@@ -89,12 +89,12 @@
                     </ul>
 
                     <nav aria-label="Paginação dos eventos" class="paginacao">
-                        <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
+                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || proximaPagina === null"
                             @click="mudarPagina(paginaAnterior)">Anterior</button>
 
                         <span>Página {{ paginaAtual }}</span>
 
-                        <button type="button" :disabled="buscandoEventos || proximaPagina === null"
+                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || proximaPagina === null"
                             @click="mudarPagina(proximaPagina)">Próxima</button>
                     </nav>
                 </template>
@@ -161,6 +161,8 @@ const carregarSituacoes = () => {
     };
 
     const consultarEventos = async (filtros, pagina) => {
+        if (aguardandoEventos.value) return;
+
         const consultaAtual = ++numeroConsulta;
 
         controladorConsulta?.abort();
@@ -170,9 +172,7 @@ const carregarSituacoes = () => {
 
         buscandoEventos.value = true;
         erroEventos.value = '';
-
-        if (aguardandoEventos.value) return;
-
+        
         try {
             const resultado = await listarEventos(
                 { ...filtros, pagina },
@@ -220,7 +220,7 @@ const carregarSituacoes = () => {
 }
 
 const restoreConsultaDaUrl = async (query) => {
-if (aguardandoEventos.value) return;
+    if (aguardandoEventos.value) return;
 
     numeroConsulta++;
     controladorConsulta?.abort();
@@ -313,6 +313,7 @@ onBeforeUnmount(() => {
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
+    clearTimeout(temporizadorEsperaEventos);
 });
 
 carregarSituacoes();
