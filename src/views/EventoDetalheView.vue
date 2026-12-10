@@ -31,6 +31,9 @@ const messagemErro = ref('');
 let numeroConsulta = 0;
 let controladorConsulta = null
 
+const aguardandoDetalhe = ref(false);
+let temporizadorEsperaDetalhe = null;
+
 const descricaoCompleta = computed(() => {
   let descricao = evento.value?.descricao;
 
@@ -50,6 +53,8 @@ const orgaosResponsaveis = computed(() => {
 })
 
 const loadingEvento = async (valueId) => {
+  if (aguardandoDetalhe.value) return;
+
   const consultaAtual = ++numeroConsulta;
 
   controladorConsulta?.abort();
@@ -82,6 +87,19 @@ const loadingEvento = async (valueId) => {
 
     if (erro?.name === 'AbortError') return;
 
+    if (erro.status === 429) {
+      aguardandoDetalhe.value = true;
+      messagemErro.value =
+          'O limite temporário de consultas foi atingido. Aguarde para tentar novamente.';
+      estado.value = 'erro';
+      clearTimeout(temporizadorEsperaDetalhe);
+      temporizadorEsperaDetalhe = setTimeout(() => {
+          aguardandoDetalhe.value = false;
+          temporizadorEsperaDetalhe = null;
+      }, erro.retryAfterMs);
+      return;
+    }
+
     if (erro?.name === 'TimeoutError') {
       messagemErro.value = 'A consulta demorou mais que o esperado. Tente novamente.';
       estado.value = 'erro';
@@ -108,6 +126,7 @@ onBeforeUnmount(() => {
   numeroConsulta++;
   controladorConsulta?.abort();
   controladorConsulta = null;
+  clearTimeout(temporizadorEsperaDetalhe);
 });
 </script>
 
@@ -140,7 +159,13 @@ onBeforeUnmount(() => {
     <div v-else-if="estado === 'erro'" role="alert">
       <p>{{ messagemErro }}</p>
 
-      <button type="button" @click="loadingEvento(route.params.id)">Tentar novamente</button>
+      <button
+        type="button"
+        :disabled="aguardandoDetalhe"
+        @click="loadingEvento(route.params.id)"
+      >
+        Tentar novamente
+      </button>
     </div>
 
     <template v-else-if="estado === 'sucesso' && evento">

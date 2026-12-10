@@ -158,11 +158,12 @@ const carregarSituacoes = () => {
             situacoes.value = resultado;
         })
         .catch(erro => {
+            if (!paginaAtiva) return;
+            
             console.error('Falha ao consultar situações:', erro);
             mensagemErro.value = erro?.name === 'TimeoutError'
                 ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
                 : 'Falha ao consultar situações. Tente novamente mais tarde.';
-            if (!paginaAtiva) return;
 
             if (erro.status === 429) {
                 aguardandoSituacoes.value = true;
@@ -211,10 +212,11 @@ const carregarSituacoes = () => {
             filtrosAplicados.value = { ...filtros };
 
         } catch (erro) {
-        if (
-            erro?.name === 'AbortError' ||
-            consultaAtual !== numeroConsulta
-        ) return;
+            if (!paginaAtiva) return;
+            if (
+                erro?.name === 'AbortError' ||
+                consultaAtual !== numeroConsulta
+            ) return;
 
         console.error('Falha ao consultar eventos:', erro);
 
