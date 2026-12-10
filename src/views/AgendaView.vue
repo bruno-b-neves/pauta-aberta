@@ -340,6 +340,7 @@ onBeforeUnmount(() => {
     controladorConsulta = null;
     paginaAtiva = false;
     clearTimeout(temporizadorEsperaEventos);
+    clearTimeout(temporizadorEsperaSituacoes);
 });
 
 carregarSituacoes();
