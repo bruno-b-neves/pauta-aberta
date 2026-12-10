@@ -52,6 +52,12 @@ const orgaosResponsaveis = computed(() => {
   return lista.filter(orgao => typeof orgao?.nome === 'string' && orgao.nome.trim());
 })
 
+const copiaSalva = computed(() =>
+    salvos.value.find(
+        item => item.id === Number(route.params.id)
+    ) ?? null
+);
+
 const loadingEvento = async (valueId) => {
   if (aguardandoDetalhe.value) return;
 
@@ -231,7 +237,29 @@ onBeforeUnmount(() => {
         </div>
       </div>
     </template>
-    
+    <aside
+        v-if="copiaSalva && (
+            estado === 'erro' ||
+            estado === 'nao-encontrado'
+        )"
+        aria-labelledby="titulo-copia"
+    >
+        <h2 id="titulo-copia">Cópia salva neste navegador</h2>
+
+        <p>Esta cópia pode estar desatualizada.</p>
+
+        <h3>{{ copiaSalva.title }}</h3>
+
+        <p>
+            Início:
+            {{ formatarDataHoraEvento(copiaSalva.startsAt) || 'Não informado.' }}
+        </p>
+
+        <p>
+            Situação na cópia:
+            <SeloSituacao :nome="copiaSalva.situation" />
+        </p>
+    </aside>
   </section>
 </template>
 
