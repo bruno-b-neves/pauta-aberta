@@ -14,12 +14,7 @@
                 <p v-else-if="mensagemErro" role="alert">
                     {{ mensagemErro }}
 
-                    <button
-                        v-if="erroEventos"
-                        type="button"
-                        :disabled="aguardandoEventos || buscandoEventos"
-                        @click="restoreConsultaDaUrl(route.query)"
-                    >
+                    <button type="button" @click="carregarSituacoes">
                         Tentar novamente
                     </button>
                 </p>
@@ -67,6 +62,15 @@
                 <p v-else-if="erroEventos" role="alert">
                     {{ erroEventos }}
                 </p>
+
+                <button
+                    v-if="erroEventos"
+                    type="button"
+                    :disabled="aguardandoEventos || buscandoEventos"
+                    @click="restoreConsultaDaUrl(route.query)"
+                >
+                    Tentar novamente
+                </button>
 
                 <template v-if="resultadoEventos">
                     <p v-if="resultadoEventos" role="status">
