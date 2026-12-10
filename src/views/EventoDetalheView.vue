@@ -187,6 +187,9 @@ onBeforeUnmount(() => {
             {{ avisoPersistencia }}
           </p>
           <p>Salvar mantém uma referência neste navegador. Não realiza inscrição nem confirma presença.</p>
+           <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
+            Este Evento foi cancelado. A informação vem da fonte da agenda.
+          </p>
         </div>
         <div class="detalhe-conteudo">
           <h2>Sobre o encontro</h2>
@@ -200,9 +203,6 @@ onBeforeUnmount(() => {
           </ul>
           
           <p v-else>Órgão responsável não informado.</p>
-          <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
-            Este Evento foi cancelado. A informação vem da fonte da agenda.
-          </p>
         </div>
       </div>
     </template>

@@ -304,6 +304,10 @@ carregarSituacoes();
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-16);
+    background-color: var(--color-white);
+    padding: var(--space-20);
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
 }
 
 .campo-filtro {
