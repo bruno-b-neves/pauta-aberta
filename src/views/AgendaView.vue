@@ -61,59 +61,61 @@
                     {{ erroEventos }}
                 </p>
 
-                <p v-if="resultadoEventos" role="status">
-                    Ultima consulta concluída:
-                    {{ resultadoEventos.dados.length }} evento(s) nesta página.
-                </p>
+                <template v-if="resultadoEventos" role="status">
+                    <p v-if="resultadoEventos" role="status">
+                        Ultima consulta concluída:
+                        {{ resultadoEventos.dados.length }} evento(s) nesta página.
+                    </p>
 
-                <p v-if="resultadoEventos.dados.length === 0">
-                    Nenhum evento encontrado na última consulta concluída.
-                </p>
+                    <p v-if="resultadoEventos.dados.length === 0">
+                        Nenhum evento encontrado na última consulta concluída.
+                    </p>
 
-                <ul v-else class="lista-eventos">
-                    <li v-for="evento in resultadoEventos.dados" :key="evento.id">
-                        <article class="evento-card">
-                            <p>
-                                Início:
-                                <time v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
-                                    :datetime="evento.dataHoraInicio">
-                                    {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
-                                </time>
-                                <span v-else>Data e horário de início não informado.</span>
-                            </p>
+                    <ul v-else class="lista-eventos">
+                        <li v-for="evento in resultadoEventos.dados" :key="evento.id">
+                            <article class="evento-card">
+                                <p>
+                                    Início:
+                                    <time v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+                                        :datetime="evento.dataHoraInicio">
+                                        {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
+                                    </time>
+                                    <span v-else>Data e horário de início não informado.</span>
+                                </p>
 
-                            <p>
-                                Término:
-                                <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
-                                    {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-                                </time>
-                                <span v-else>Horário de término não informado.</span>
-                            </p>
-                            <h3>
-                                <RouterLink :to="{
-                                    name: 'EventoDetalhe',
-                                    params: { id: evento.id },
-                                    query: route.query
-                                }">
-                                    {{ obterTituloEvento(evento) }}
-                                </RouterLink>
-                            </h3>
+                                <p>
+                                    Término:
+                                    <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
+                                        {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+                                    </time>
+                                    <span v-else>Horário de término não informado.</span>
+                                </p>
+                                <h3>
+                                    <RouterLink :to="{
+                                        name: 'EventoDetalhe',
+                                        params: { id: evento.id },
+                                        query: route.query
+                                    }">
+                                        {{ obterTituloEvento(evento) }}
+                                    </RouterLink>
+                                </h3>
 
-                            <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-                            <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
-                        </article>
-                    </li>
-                </ul>
+                                <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
+                                <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+                            </article>
+                        </li>
+                    </ul>
 
-                <nav aria-label="Paginação dos eventos" class="paginacao">
-                    <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
-                        @click="mudarPagina(paginaAnterior)">Anterior</button>
+                    <nav aria-label="Paginação dos eventos" class="paginacao">
+                        <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
+                            @click="mudarPagina(paginaAnterior)">Anterior</button>
 
-                    <span>Página {{ paginaAtual }}</span>
+                        <span>Página {{ paginaAtual }}</span>
 
-                    <button type="button" :disabled="buscandoEventos || proximaPagina === null"
-                        @click="mudarPagina(proximaPagina)">Próxima</button>
-                </nav>
+                        <button type="button" :disabled="buscandoEventos || proximaPagina === null"
+                            @click="mudarPagina(proximaPagina)">Próxima</button>
+                    </nav>
+                </template>
             </section>
         </div>
 
@@ -361,6 +363,7 @@ carregarSituacoes();
     color: var(--color-white);
     font-weight: 400;
     border: none;
+    cursor: pointer;
 }
 
 .campo-filtro input,
@@ -371,7 +374,7 @@ carregarSituacoes();
     font: inherit;
 }
 
-.campo-filtro p#erro-periodo {
+.form-filtros > #erro-periodo {
     color: rgb(212, 29, 29);
     font-size: 0.875rem;
 }
