@@ -78,6 +78,7 @@ const formatarCaptura = valor => {
 
 <style scoped>
 .salvo-card {
+    display: grid;
     grid-template-columns: minmax(0, 1fr);
     background-color: var(--color-white);
     padding: var(--space-20);
