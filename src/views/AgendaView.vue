@@ -14,7 +14,7 @@
                 <p v-else-if="mensagemErro" role="alert">
                     {{ mensagemErro }}
 
-                    <button type="button" @click="carregarSituacoes">
+                    <button type="button" @click="carregarSituacoes" :disabled="aguardandoSituacoes || carregando">
                         Tentar novamente
                     </button>
                 </p>
@@ -131,6 +131,10 @@ let temporizadorEsperaEventos = null;
 let numeroConsulta = 0;
 let controladorConsulta = null;
 
+const aguardandoSituacoes = ref(false);
+let temporizadorEsperaSituacoes = null;
+let paginaAtiva = true;
+
 const paginaAtual = ref(1);
 const filtrosAplicados = ref(null);
 
@@ -142,11 +146,15 @@ const codSituacao = ref('');
 const erroPeriodo = ref('');
 
 const carregarSituacoes = () => {
+    if (aguardandoSituacoes.value || !paginaAtiva) return;
+    
     carregando.value = true;
     mensagemErro.value = '';
 
     listarSituacoesEvento()
         .then(resultado => {
+            if (!paginaAtiva) return;
+            
             situacoes.value = resultado;
         })
         .catch(erro => {
@@ -154,8 +162,25 @@ const carregarSituacoes = () => {
             mensagemErro.value = erro?.name === 'TimeoutError'
                 ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
                 : 'Falha ao consultar situações. Tente novamente mais tarde.';
+            if (!paginaAtiva) return;
+
+            if (erro.status === 429) {
+                aguardandoSituacoes.value = true;
+                mensagemErro.value =
+                    'O limite temporário de consultas de situações foi atingido. Aguarde para tentar novamente.';
+
+                clearTimeout(temporizadorEsperaSituacoes);
+
+                temporizadorEsperaSituacoes = setTimeout(() => {
+                    aguardandoSituacoes.value = false;
+                    temporizadorEsperaSituacoes = null;
+                }, erro.retryAfterMs);
+
+                return;
+            }
         })
         .finally(() => {
+            if (!paginaAtiva) return;
             carregando.value = false;
         })
     };
@@ -313,6 +338,7 @@ onBeforeUnmount(() => {
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
+    paginaAtiva = false;
     clearTimeout(temporizadorEsperaEventos);
 });
 
