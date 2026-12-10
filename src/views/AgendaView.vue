@@ -21,7 +21,7 @@
                 </p>
 
                 <p v-if="erroUrl" role="alert">
-                    {{ erroUrl }}
+                    restoreConsultaDaUrl(route.query)
                 </p>
 
                 <form @submit.prevent="aplicarFiltros" class="form-filtros">
@@ -113,8 +113,10 @@ const mensagemErro = ref('');
 
 const resultadoEventos = ref(null);
 const buscandoEventos = ref(false);
-const erroEventos = ref('');
+const erroEventos = ref('')
 
+const aguardandoEventos = ref(false);
+let temporizadorEsperaEventos = null;
 let numeroConsulta = 0;
 let controladorConsulta = null;
 
@@ -178,6 +180,20 @@ const consultarEventos = async (filtros, pagina) => {
             erroEventos.value = erro?.name === 'TimeoutError'
                 ? 'A consulta demorou mais que o esperado. Tente novamente.'
                 : 'Não foi possível atualizar os eventos. Tente novamente.';
+        }
+        if (erro.status === 429) {
+            aguardandoEventos.value = true;
+            erroEventos.value =
+                'O limite temporário de consultas foi atingido. Aguarde para tentar novamente.';
+
+            clearTimeout(temporizadorEsperaEventos);
+
+            temporizadorEsperaEventos = setTimeout(() => {
+                aguardandoEventos.value = false;
+                temporizadorEsperaEventos = null;
+            }, erro.retryAfterMs);
+
+            return;
         }
     } finally {
         if (consultaAtual === numeroConsulta) {
@@ -276,6 +292,7 @@ onBeforeUnmount(() => {
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
+    clearTimeout(temporizadorEsperaEventos);
 });
 
 carregarSituacoes();
