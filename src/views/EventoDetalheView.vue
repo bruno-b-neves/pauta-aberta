@@ -217,6 +217,7 @@ onBeforeUnmount(() => {
 }
 
 .botao-salvar {
+  width: 100%;
   min-height: 48px;
   padding: var(--space-12) var(--space-20);
   border: 1px solid var(--color-primary);
@@ -228,7 +229,6 @@ onBeforeUnmount(() => {
 }
 
 .botao-salvar:disabled {
-  width: 100%;
   background-color: var(--color-light);
   border-color: var(--color-gray);
   color: var(--text-secondary);
