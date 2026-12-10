@@ -101,6 +101,12 @@ const loadingEvento = async (valueId) => {
 
     if (consultaAtual !== numeroConsulta) return;
 
+    if (erro.status === 401 || erro.status === 403) {
+      messagemErro.value = 'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+      estado.value = 'erro';
+      return;
+    }
+
     evento.value = resultado;
     estado.value = 'sucesso';
   } catch (erro) {

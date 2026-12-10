@@ -156,11 +156,13 @@ export async function listarEventos(
             throw erro;
         }
 
-        if (!response.ok) { // Verifica se a resposta da API não foi bem-sucedida
-            // Lança um erro com informações sobre o status da resposta
-            throw new Error(
-                `Erro ao listar eventos: ${response.status} ${response.statusText}`,
+        if (!response.ok) {
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
             );
+
+            erro.status = response.status;
+            throw erro;
         }
 
         const data = await response.json();

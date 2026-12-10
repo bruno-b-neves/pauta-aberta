@@ -188,6 +188,10 @@ const carregarSituacoes = () => {
                 ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
                 : 'Falha ao consultar situações. Tente novamente mais tarde.';
 
+            if (erro.status === 401 || erro.status === 403) {
+                mensagemErro.value = 'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+            }
+
             if (erro.status === 429) {
                 aguardandoSituacoes.value = true;
                 mensagemErro.value =
@@ -242,6 +246,10 @@ const carregarSituacoes = () => {
             ) return;
 
         console.error('Falha ao consultar eventos:', erro);
+
+        if (erro.status === 401 || erro.status === 403) {
+            mensagemErro.value = 'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+        }
 
         if (erro.status === 429) {
             aguardandoEventos.value = true;
