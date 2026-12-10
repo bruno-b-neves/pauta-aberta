@@ -39,7 +39,12 @@ export async function listarSituacoesEvento() {
 
         // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
-            throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
+            );
+
+            erro.status = response.status;
+            throw erro;
         }
 
         // Converte a resposta da API para JSON
@@ -156,11 +161,13 @@ export async function listarEventos(
             throw erro;
         }
 
-        if (!response.ok) { // Verifica se a resposta da API não foi bem-sucedida
-            // Lança um erro com informações sobre o status da resposta
-            throw new Error(
-                `Erro ao listar eventos: ${response.status} ${response.statusText}`,
+        if (!response.ok) {
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
             );
+
+            erro.status = response.status;
+            throw erro;
         }
 
         const data = await response.json();
@@ -180,6 +187,7 @@ export async function listarEventos(
         const resultado = {
             dados: data.dados,
             links: data.links,
+            consultadoEm: new Date().toISOString(),
         };
 
         // Limpa o cache de eventos vencidos
@@ -256,9 +264,13 @@ export async function obterEvento(id, { signal } = {}) {
 
         // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
-            throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
-        }
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
+            );
 
+            erro.status = response.status;
+            throw erro;
+        }
         // Converte a resposta da API para JSON
         const data = await response.json();
 

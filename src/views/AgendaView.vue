@@ -14,7 +14,9 @@
                 <p v-else-if="mensagemErro" role="alert">
                     {{ mensagemErro }}
 
-                    <button @click="carregarSituacoes">Tentar novamente</button>
+                    <button type="button" @click="carregarSituacoes" :disabled="aguardandoSituacoes || carregando">
+                        Tentar novamente
+                    </button>
                 </p>
                 <p v-else-if="situacoes.length === 0" role="status">
                     Nenhuma situação disponível.
@@ -47,7 +49,7 @@
                     <p id="erro-periodo" v-if="erroPeriodo" role="alert">
                         {{ erroPeriodo }}
                     </p>
-                    <button type="submit" class="botao-aplicar">Aplicar Filtros</button>
+                    <button type="submit" class="botao-aplicar" :disabled="aguardandoEventos">Aplicar Filtros</button>
                 </form>
             </section>
 
@@ -61,10 +63,28 @@
                     {{ erroEventos }}
                 </p>
 
+                <button
+                    v-if="erroEventos"
+                    type="button"
+                    :disabled="aguardandoEventos || buscandoEventos"
+                    @click="restoreConsultaDaUrl(route.query)"
+                >
+                    Tentar novamente
+                </button>
+
                 <template v-if="resultadoEventos">
                     <p v-if="resultadoEventos" role="status">
                         Ultima consulta concluída:
                         {{ resultadoEventos.dados.length }} evento(s) nesta página.
+                    </p>
+
+                    <p v-if="horarioConsulta">
+                        Dados consultados em {{ horarioConsulta }}
+                        — horário de Brasília.
+
+                        <span v-if="erroEventos">
+                            A agenda pode ter mudado.
+                        </span>
                     </p>
 
                     <p v-if="resultadoEventos.dados.length === 0">
@@ -78,12 +98,12 @@
                     </ul>
 
                     <nav aria-label="Paginação dos eventos" class="paginacao">
-                        <button type="button" :disabled="buscandoEventos || paginaAnterior === null"
+                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || paginaAnterior === null"
                             @click="mudarPagina(paginaAnterior)">Anterior</button>
 
                         <span>Página {{ paginaAtual }}</span>
 
-                        <button type="button" :disabled="buscandoEventos || proximaPagina === null"
+                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || proximaPagina === null"
                             @click="mudarPagina(proximaPagina)">Próxima</button>
                     </nav>
                 </template>
@@ -113,10 +133,16 @@ const mensagemErro = ref('');
 
 const resultadoEventos = ref(null);
 const buscandoEventos = ref(false);
-const erroEventos = ref('');
+const erroEventos = ref('')
 
+const aguardandoEventos = ref(false);
+let temporizadorEsperaEventos = null;
 let numeroConsulta = 0;
 let controladorConsulta = null;
+
+const aguardandoSituacoes = ref(false);
+let temporizadorEsperaSituacoes = null;
+let paginaAtiva = true;
 
 const paginaAtual = ref(1);
 const filtrosAplicados = ref(null);
@@ -128,57 +154,123 @@ const codSituacao = ref('');
 
 const erroPeriodo = ref('');
 
+const formatadorConsulta = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+});
+
+const horarioConsulta = computed(() => {
+    const valor = resultadoEventos.value?.consultadoEm;
+
+    return valor
+        ? formatadorConsulta.format(new Date(valor))
+        : '';
+});
+
 const carregarSituacoes = () => {
+    if (aguardandoSituacoes.value || !paginaAtiva) return;
+    
     carregando.value = true;
     mensagemErro.value = '';
 
     listarSituacoesEvento()
         .then(resultado => {
+            if (!paginaAtiva) return;
+            
             situacoes.value = resultado;
         })
         .catch(erro => {
+            if (!paginaAtiva) return;
+            
             console.error('Falha ao consultar situações:', erro);
             mensagemErro.value = erro?.name === 'TimeoutError'
                 ? 'A consulta de situações demorou mais que o esperado. Tente novamente.'
                 : 'Falha ao consultar situações. Tente novamente mais tarde.';
+
+            if (erro.status === 401 || erro.status === 403) {
+                mensagemErro.value = 'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+            }
+
+            if (erro.status === 429) {
+                aguardandoSituacoes.value = true;
+                mensagemErro.value =
+                    'O limite temporário de consultas de situações foi atingido. Aguarde para tentar novamente.';
+
+                clearTimeout(temporizadorEsperaSituacoes);
+
+                temporizadorEsperaSituacoes = setTimeout(() => {
+                    aguardandoSituacoes.value = false;
+                    temporizadorEsperaSituacoes = null;
+                }, erro.retryAfterMs);
+
+                return;
+            }
         })
         .finally(() => {
+            if (!paginaAtiva) return;
             carregando.value = false;
         })
-};
+    };
 
-const consultarEventos = async (filtros, pagina) => {
-    const consultaAtual = ++numeroConsulta;
+    const consultarEventos = async (filtros, pagina) => {
+        if (aguardandoEventos.value) return;
 
-    controladorConsulta?.abort();
+        const consultaAtual = ++numeroConsulta;
 
-    const controlador = new AbortController();
-    controladorConsulta = controlador;
+        controladorConsulta?.abort();
 
-    buscandoEventos.value = true;
-    erroEventos.value = '';
+        const controlador = new AbortController();
+        controladorConsulta = controlador;
 
-    try {
-        const resultado = await listarEventos(
-            { ...filtros, pagina },
-            { signal: controlador.signal }
-        );
+        buscandoEventos.value = true;
+        erroEventos.value = '';
+        
+        try {
+            const resultado = await listarEventos(
+                { ...filtros, pagina },
+                { signal: controlador.signal }
+            );
 
-        if (consultaAtual !== numeroConsulta) return;
+            if (consultaAtual !== numeroConsulta) return;
 
-        resultadoEventos.value = resultado;
-        paginaAtual.value = pagina;
-        filtrosAplicados.value = { ...filtros };
+            resultadoEventos.value = resultado;
+            paginaAtual.value = pagina;
+            filtrosAplicados.value = { ...filtros };
 
-    } catch (erro) {
-        if (erro?.name === 'AbortError') return;
-        if (consultaAtual === numeroConsulta) {
-            console.error('Falha ao consultar eventos:', erro);
+        } catch (erro) {
+            if (!paginaAtiva) return;
+            if (
+                erro?.name === 'AbortError' ||
+                consultaAtual !== numeroConsulta
+            ) return;
 
-            erroEventos.value = erro?.name === 'TimeoutError'
-                ? 'A consulta demorou mais que o esperado. Tente novamente.'
-                : 'Não foi possível atualizar os eventos. Tente novamente.';
+        console.error('Falha ao consultar eventos:', erro);
+
+        if (erro.status === 401 || erro.status === 403) {
+            erroEventos.value =
+                'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+            return;
         }
+
+        if (erro.status === 429) {
+            aguardandoEventos.value = true;
+            erroEventos.value =
+                'O limite temporário de consultas foi atingido. Aguarde para tentar novamente.';
+
+            clearTimeout(temporizadorEsperaEventos);
+
+            temporizadorEsperaEventos = setTimeout(() => {
+                aguardandoEventos.value = false;
+                temporizadorEsperaEventos = null;
+            }, erro.retryAfterMs);
+
+            return;
+        }
+
+        erroEventos.value = erro?.name === 'TimeoutError'
+            ? 'A consulta demorou mais que o esperado. Tente novamente.'
+            : 'Não foi possível atualizar os eventos. Tente novamente.';
     } finally {
         if (consultaAtual === numeroConsulta) {
             buscandoEventos.value = false;
@@ -188,6 +280,8 @@ const consultarEventos = async (filtros, pagina) => {
 }
 
 const restoreConsultaDaUrl = async (query) => {
+    if (aguardandoEventos.value) return;
+
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
@@ -244,6 +338,8 @@ const aplicarFiltros = async () => {
 
     if (erroPeriodo.value) return;
 
+    if (aguardandoEventos.value) return;
+
     await navigateForConsulta({
         dataInicio: dataInicio.value,
         dataFim: dataFim.value,
@@ -253,6 +349,7 @@ const aplicarFiltros = async () => {
 
 const mudarPagina = async (pagina) => {
     if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
+    if (aguardandoEventos.value) return;
     await navigateForConsulta(filtrosAplicados.value, pagina)
 };
 
@@ -276,6 +373,9 @@ onBeforeUnmount(() => {
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
+    paginaAtiva = false;
+    clearTimeout(temporizadorEsperaEventos);
+    clearTimeout(temporizadorEsperaSituacoes);
 });
 
 carregarSituacoes();
@@ -304,6 +404,10 @@ carregarSituacoes();
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-16);
+    background-color: var(--color-white);
+    padding: var(--space-20);
+    border: 1px solid var(--color-gray);
+    border-radius: 8px;
 }
 
 .campo-filtro {

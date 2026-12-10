@@ -14,6 +14,7 @@ const route = useRoute();
 const evento = ref(null);
 
 const {
+    salvos,
     estaSalvo,
     salvarEvento,
     avisoPersistencia,
@@ -30,6 +31,9 @@ const messagemErro = ref('');
 
 let numeroConsulta = 0;
 let controladorConsulta = null
+
+const aguardandoDetalhe = ref(false);
+let temporizadorEsperaDetalhe = null;
 
 const descricaoCompleta = computed(() => {
   let descricao = evento.value?.descricao;
@@ -49,7 +53,29 @@ const orgaosResponsaveis = computed(() => {
   return lista.filter(orgao => typeof orgao?.nome === 'string' && orgao.nome.trim());
 })
 
+const copiaSalva = computed(() =>
+    salvos.value.find(
+        item => item.id === Number(route.params.id)
+    ) ?? null
+);
+
+const formatadorCopia = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+});
+
+const horarioCopia = computed(() => {
+    const valor = copiaSalva.value?.capturedAt;
+
+    return valor
+        ? formatadorCopia.format(new Date(valor))
+        : '';
+});
+
 const loadingEvento = async (valueId) => {
+  if (aguardandoDetalhe.value) return;
+
   const consultaAtual = ++numeroConsulta;
 
   controladorConsulta?.abort();
@@ -82,6 +108,26 @@ const loadingEvento = async (valueId) => {
 
     if (erro?.name === 'AbortError') return;
 
+    if (erro.status === 401 || erro.status === 403) {
+      messagemErro.value =
+          'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+      estado.value = 'erro';
+      return;
+    }
+
+    if (erro.status === 429) {
+      aguardandoDetalhe.value = true;
+      messagemErro.value =
+          'O limite temporário de consultas foi atingido. Aguarde para tentar novamente.';
+      estado.value = 'erro';
+      clearTimeout(temporizadorEsperaDetalhe);
+      temporizadorEsperaDetalhe = setTimeout(() => {
+          aguardandoDetalhe.value = false;
+          temporizadorEsperaDetalhe = null;
+      }, erro.retryAfterMs);
+      return;
+    }
+
     if (erro?.name === 'TimeoutError') {
       messagemErro.value = 'A consulta demorou mais que o esperado. Tente novamente.';
       estado.value = 'erro';
@@ -108,6 +154,7 @@ onBeforeUnmount(() => {
   numeroConsulta++;
   controladorConsulta?.abort();
   controladorConsulta = null;
+  clearTimeout(temporizadorEsperaDetalhe);
 });
 </script>
 
@@ -140,7 +187,13 @@ onBeforeUnmount(() => {
     <div v-else-if="estado === 'erro'" role="alert">
       <p>{{ messagemErro }}</p>
 
-      <button type="button" @click="loadingEvento(route.params.id)">Tentar novamente</button>
+      <button
+        type="button"
+        :disabled="aguardandoDetalhe"
+        @click="loadingEvento(route.params.id)"
+      >
+        Tentar novamente
+      </button>
     </div>
 
     <template v-else-if="estado === 'sucesso' && evento">
@@ -166,12 +219,15 @@ onBeforeUnmount(() => {
       </p>
       <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
       <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
-      
+      <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
+        Este Evento foi cancelado. A informação vem da fonte da agenda.
+      </p>
+
       <div class="detalhe-layout">
         <div class="detalhe-acompanhar">
           <h2>Acompanhar</h2>
           
-          <h2>Local do encontro</h2>
+          <h3>Local do encontro</h3>
           <p>{{ localEvento || 'Local não informado' }}</p>
           
           <button type="button" class="botao-salvar" :disabled="estaSalvo(evento.id)" @click="salvarDetalhe">
@@ -200,13 +256,37 @@ onBeforeUnmount(() => {
           </ul>
           
           <p v-else>Órgão responsável não informado.</p>
-          <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
-            Este Evento foi cancelado. A informação vem da fonte da agenda.
-          </p>
         </div>
       </div>
     </template>
-    
+    <aside
+        v-if="copiaSalva && (
+            estado === 'erro' ||
+            estado === 'nao-encontrado'
+        )"
+        aria-labelledby="titulo-copia"
+    >
+        <h2 id="titulo-copia">Cópia salva neste navegador</h2>
+
+        <p>Esta cópia pode estar desatualizada.</p>
+
+        <p v-if="horarioCopia">
+            Cópia salva em {{ horarioCopia }}
+            — horário de Brasília.
+        </p>
+
+        <h3>{{ copiaSalva.title }}</h3>
+
+        <p>
+            Início:
+            {{ formatarDataHoraEvento(copiaSalva.startsAt) || 'Não informado.' }}
+        </p>
+
+        <p>
+            Situação na cópia:
+            <SeloSituacao :nome="copiaSalva.situation" />
+        </p>
+    </aside>
   </section>
 </template>
 
@@ -217,6 +297,7 @@ onBeforeUnmount(() => {
 }
 
 .botao-salvar {
+  width: 100%;
   min-height: 48px;
   padding: var(--space-12) var(--space-20);
   border: 1px solid var(--color-primary);
@@ -255,6 +336,17 @@ onBeforeUnmount(() => {
 .detalhe-acompanhar,
 .detalhe-conteudo {
   min-width: 0;
+  display: grid;
+  gap: var(--space-16);
+  padding: var(--space-20);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-gray);
+  border-radius: 8px;
+}
+
+.detalhe-acompanhar > *,
+.detalhe-conteudo > * {
+  margin-block: 0;
 }
 
 @media (min-width: 1024px) {
