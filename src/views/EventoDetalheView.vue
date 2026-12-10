@@ -14,6 +14,7 @@ const route = useRoute();
 const evento = ref(null);
 
 const {
+    salvos,
     estaSalvo,
     salvarEvento,
     avisoPersistencia,
@@ -57,6 +58,20 @@ const copiaSalva = computed(() =>
         item => item.id === Number(route.params.id)
     ) ?? null
 );
+
+const formatadorCopia = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+});
+
+const horarioCopia = computed(() => {
+    const valor = copiaSalva.value?.capturedAt;
+
+    return valor
+        ? formatadorCopia.format(new Date(valor))
+        : '';
+});
 
 const loadingEvento = async (valueId) => {
   if (aguardandoDetalhe.value) return;
@@ -247,6 +262,11 @@ onBeforeUnmount(() => {
         <h2 id="titulo-copia">Cópia salva neste navegador</h2>
 
         <p>Esta cópia pode estar desatualizada.</p>
+
+        <p v-if="horarioCopia">
+            Cópia salva em {{ horarioCopia }}
+            — horário de Brasília.
+        </p>
 
         <h3>{{ copiaSalva.title }}</h3>
 
