@@ -49,7 +49,7 @@
                     <p id="erro-periodo" v-if="erroPeriodo" role="alert">
                         {{ erroPeriodo }}
                     </p>
-                    <button type="submit" class="botao-aplicar">Aplicar Filtros</button>
+                    <button type="submit" class="botao-aplicar" :disabled="aguardandoEventos">Aplicar Filtros</button>
                 </form>
             </section>
 
@@ -89,7 +89,7 @@
                     </ul>
 
                     <nav aria-label="Paginação dos eventos" class="paginacao">
-                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || proximaPagina === null"
+                        <button type="button" :disabled="aguardandoEventos || buscandoEventos || paginaAnterior === null"
                             @click="mudarPagina(paginaAnterior)">Anterior</button>
 
                         <span>Página {{ paginaAtual }}</span>
