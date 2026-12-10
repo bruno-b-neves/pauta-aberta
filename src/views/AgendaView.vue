@@ -248,7 +248,9 @@ const carregarSituacoes = () => {
         console.error('Falha ao consultar eventos:', erro);
 
         if (erro.status === 401 || erro.status === 403) {
-            mensagemErro.value = 'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+            erroEventos.value =
+                'A fonte de dados recusou o acesso. Tente novamente mais tarde.';
+            return;
         }
 
         if (erro.status === 429) {

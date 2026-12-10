@@ -39,7 +39,12 @@ export async function listarSituacoesEvento() {
 
         // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
-            throw new Error(`Erro ao listar situações de evento: ${response.status} ${response.statusText}`);
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
+            );
+
+            erro.status = response.status;
+            throw erro;
         }
 
         // Converte a resposta da API para JSON
@@ -259,9 +264,13 @@ export async function obterEvento(id, { signal } = {}) {
 
         // Verifica se a resposta da API não foi bem-sucedida (status diferente de 2xx)
         if (!response.ok) {
-            throw new Error(`Erro ao obter evento: ${response.status} ${response.statusText}`);
-        }
+            const erro = new Error(
+                `Erro ao consultar dados: ${response.status} ${response.statusText}`
+            );
 
+            erro.status = response.status;
+            throw erro;
+        }
         // Converte a resposta da API para JSON
         const data = await response.json();
 
