@@ -180,6 +180,7 @@ export async function listarEventos(
         const resultado = {
             dados: data.dados,
             links: data.links,
+            consultadoEm: new Date().toISOString(),
         };
 
         // Limpa o cache de eventos vencidos

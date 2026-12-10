@@ -78,6 +78,15 @@
                         {{ resultadoEventos.dados.length }} evento(s) nesta página.
                     </p>
 
+                    <p v-if="horarioConsulta">
+                        Dados consultados em {{ horarioConsulta }}
+                        — horário de Brasília.
+
+                        <span v-if="erroEventos">
+                            A agenda pode ter mudado.
+                        </span>
+                    </p>
+
                     <p v-if="resultadoEventos.dados.length === 0">
                         Nenhum evento encontrado na última consulta concluída.
                     </p>
@@ -144,6 +153,20 @@ const dataFim = ref(periodoInicial.dataFim);
 const codSituacao = ref('');
 
 const erroPeriodo = ref('');
+
+const formatadorConsulta = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    dateStyle: 'short',
+    timeStyle: 'short',
+});
+
+const horarioConsulta = computed(() => {
+    const valor = resultadoEventos.value?.consultadoEm;
+
+    return valor
+        ? formatadorConsulta.format(new Date(valor))
+        : '';
+});
 
 const carregarSituacoes = () => {
     if (aguardandoSituacoes.value || !paginaAtiva) return;
