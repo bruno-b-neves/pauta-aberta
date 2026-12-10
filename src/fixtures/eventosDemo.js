@@ -14,9 +14,9 @@ export const eventosDemo = [
     },
     {
         id: 900002,
-        descricao: 'Encontro fictício sobre educação\nDescrição completa do encontro.',
+        descricao: 'Encontro fictício',
         descricaoTipo: 'Audiência Pública',
-        situacao: 'Convocada',
+        situacao: 'Cancelada',
         dataHoraInicio: '2026-12-11T10:00',
         dataHoraFim: null,
         orgaos: [
@@ -35,7 +35,7 @@ export const eventosDemo = [
         orgaos: [
             { id: 1, nome: 'Comissão fictícia de educação' },
         ],
-        localExterno: null,
+        localExterno: 'Centro fictício de debates',
         localCamara: { nome: 'Sala de demonstração' },
     },
     {
@@ -45,11 +45,9 @@ export const eventosDemo = [
         situacao: 'Convocada',
         dataHoraInicio: '2026-12-13T10:00',
         dataHoraFim: null,
-        orgaos: [
-            { id: 1, nome: 'Comissão fictícia de educação' },
-        ],
+        orgaos: [],
         localExterno: null,
-        localCamara: { nome: 'Sala de demonstração' },
+        localCamara: null
     },
     {
         id: 900005,
@@ -66,7 +64,7 @@ export const eventosDemo = [
     },
     {
         id: 900006,
-        descricao: 'Encontro fictício sobre educação\nDescrição completa do encontro.',
+        descricao: '',
         descricaoTipo: 'Audiência Pública',
         situacao: 'Convocada',
         dataHoraInicio: '2026-12-15T10:00',
