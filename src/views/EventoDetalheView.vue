@@ -1,107 +1,3 @@
-<template>
-  <section>
-    <RouterLink
-        :to="route.query.origem === 'salvos'
-            ? { name: 'Salvos' }
-            : { name: 'Agenda', query: route.query }"
-    >
-        {{ route.query.origem === 'salvos'
-            ? 'Voltar aos salvos'
-            : 'Voltar à agenda' }}
-    </RouterLink>
-
-    <h1>{{ evento ? obterTituloEvento(evento) : 'Detalhes do evento' }}</h1>
-
-    <p v-if="estado === 'carregando'" role="status">
-      Carregando evento...
-    </p>
-
-    <p v-else-if="estado === 'id-invalido'" role="alert">
-      ID do evento inválido.
-    </p>
-
-    <p v-else-if="estado === 'nao-encontrado'" role="status">
-      Evento não encontrado.
-    </p>
-
-    <div v-else-if="estado === 'erro'" role="alert">
-      <p>{{ messagemErro }}</p>
-
-      <button type="button" @click="loadingEvento(route.params.id)">Tentar novamente</button>
-    </div>
-
-    <template v-else-if="estado === 'sucesso' && evento">
-      <p>
-        Início:
-        <time
-          v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
-          :datetime="evento.dataHoraInicio"
-        >
-          {{ formatarDataHoraEvento(evento.dataHoraInicio) }} Horário de Brasília
-        </time>
-        <span v-else>Data e horário de início não informado.</span>
-      </p>
-      <p>
-        Término:
-        <time
-            v-if="formatarDataHoraEvento(evento.dataHoraFim)"
-            :datetime="evento.dataHoraFim"
-        >
-            {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-        </time>
-        <span v-else>Horário de término não informado.</span>
-      </p>      
-      <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-      <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
-
-      <h2>Sobre o encontro</h2>
-      <p class="descricao-evento">{{ descricaoCompleta }}</p>
-
-      <h2>Local do encontro</h2>
-      <p>{{ localEvento || 'Local não informado' }}</p>
-
-      <h2>Órgãos responsáveis</h2>
-      <ul v-if="orgaosResponsaveis.length">
-        <li v-for="orgao in orgaosResponsaveis" :key="orgao.id">
-          {{ orgao.nome.trim() }}
-        </li>
-      </ul>
-
-      
-      <p v-else>Órgão responsável não informado.</p>
-
-      <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
-        Este Evento foi cancelado. A informação vem da fonte da agenda.
-      </p>
-
-      <button
-    type="button"
-    class="botao-salvar"
-    :disabled="estaSalvo(evento.id)"
-    @click="salvarDetalhe"
->
-    {{ estaSalvo(evento.id) ? 'Salvo' : 'Salvar neste navegador' }}
-</button>
-
-<p
-    v-if="resultadoSalvar"
-    :role="resultadoSalvar.sucesso ? 'status' : 'alert'"
->
-    {{ resultadoSalvar.mensagem }}
-</p>
-
-<p v-if="avisoPersistencia" role="alert">
-    {{ avisoPersistencia }}
-</p>
-
-<p>
-    Salvar mantém uma referência neste navegador.
-    Não realiza inscrição nem confirma presença.
-</p>
-    </template>
-  </section>
-</template>
-
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
@@ -215,6 +111,104 @@ onBeforeUnmount(() => {
 });
 </script>
 
+<template>
+  <section>
+    <RouterLink
+        :to="route.query.origem === 'salvos'
+            ? { name: 'Salvos' }
+            : { name: 'Agenda', query: route.query }"
+    >
+        {{ route.query.origem === 'salvos'
+            ? 'Voltar aos salvos'
+            : 'Voltar à agenda' }}
+    </RouterLink>
+
+    <h1>{{ evento ? obterTituloEvento(evento) : 'Detalhes do evento' }}</h1>
+
+    <p v-if="estado === 'carregando'" role="status">
+      Carregando evento...
+    </p>
+
+    <p v-else-if="estado === 'id-invalido'" role="alert">
+      ID do evento inválido.
+    </p>
+
+    <p v-else-if="estado === 'nao-encontrado'" role="status">
+      Evento não encontrado.
+    </p>
+
+    <div v-else-if="estado === 'erro'" role="alert">
+      <p>{{ messagemErro }}</p>
+
+      <button type="button" @click="loadingEvento(route.params.id)">Tentar novamente</button>
+    </div>
+
+    <template v-else-if="estado === 'sucesso' && evento">
+      <p>
+        Início:
+        <time
+          v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
+          :datetime="evento.dataHoraInicio"
+        >
+          {{ formatarDataHoraEvento(evento.dataHoraInicio) }} Horário de Brasília
+        </time>
+        <span v-else>Data e horário de início não informado.</span>
+      </p>
+      <p>
+        Término:
+        <time
+            v-if="formatarDataHoraEvento(evento.dataHoraFim)"
+            :datetime="evento.dataHoraFim"
+        >
+            {{ formatarDataHoraEvento(evento.dataHoraFim) }}
+        </time>
+        <span v-else>Horário de término não informado.</span>
+      </p>
+      <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
+      <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
+      
+      <div class="detalhe-layout">
+        <div class="detalhe-acompanhar">
+
+      </div>
+        <h2>Acompanhar</h2>
+        
+        <button type="button" class="botao-salvar" :disabled="estaSalvo(evento.id)" @click="salvarDetalhe">
+          {{ estaSalvo(evento.id) ? 'Salvo' : 'Salvar neste navegador' }}
+        </button>
+        <p
+          v-if="resultadoSalvar"
+          :role="resultadoSalvar.sucesso ? 'status' : 'alert'"
+        >
+          {{ resultadoSalvar.mensagem }}
+        </p>
+        <p v-if="avisoPersistencia" role="alert">
+          {{ avisoPersistencia }}
+        </p>
+        <p>Salvar mantém uma referência neste navegador. Não realiza inscrição nem confirma presença.</p>
+        <div class="detalhe-conteudo">
+          <h2>Sobre o encontro</h2>
+          <p class="descricao-evento">{{ descricaoCompleta }}</p>
+          <h2>Local do encontro</h2>
+          <p>{{ localEvento || 'Local não informado' }}</p>
+          <h2>Órgãos responsáveis</h2>
+          <ul v-if="orgaosResponsaveis.length">
+            <li v-for="orgao in orgaosResponsaveis" :key="orgao.id">
+              {{ orgao.nome.trim() }}
+            </li>
+          </ul>
+          
+          <p v-else>Órgão responsável não informado.</p>
+          <p v-if="evento.situacao?.trim() === 'Cancelada'" role="status">
+            Este Evento foi cancelado. A informação vem da fonte da agenda.
+          </p>
+        </div>
+      </div>
+    </template>
+    
+  </section>
+</template>
+
 <style scoped>
 .descricao-evento {
   white-space: pre-wrap;
@@ -237,5 +231,36 @@ onBeforeUnmount(() => {
   border-color: var(--color-gray);
   color: var(--text-secondary);
   cursor: default;
+}
+
+.detalhe-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "acompanhar"
+    "conteudo";
+  align-items: start;
+  gap: var(--space-24);
+}
+
+.detalhe-acompanhar {
+  grid-area: acompanhar;
+}
+
+.detalhe-conteudo {
+  grid-area: conteudo;
+}
+
+.detalhe-acompanhar,
+.detalhe-conteudo {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .detalhe-layout {
+    grid-template-columns: minmax(0, 1fr) 272px;
+    grid-template-areas:
+      "conteudo acompanhar";
+  }
 }
 </style>

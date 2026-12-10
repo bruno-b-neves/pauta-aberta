@@ -18,7 +18,7 @@ const texto = computed(() => {
 });
 
 const cancelada = computed(() => {
-    texto.value.toLocaleLowerCase('pt-BR') === 'Cancelada';
+    return texto.value.toLocaleLowerCase('pt-BR') == 'cancelada';
 })
 </script>
 
