@@ -61,7 +61,7 @@
                     {{ erroEventos }}
                 </p>
 
-                <template v-if="resultadoEventos" role="status">
+                <template v-if="resultadoEventos">
                     <p v-if="resultadoEventos" role="status">
                         Ultima consulta concluída:
                         {{ resultadoEventos.dados.length }} evento(s) nesta página.
@@ -73,36 +73,7 @@
 
                     <ul v-else class="lista-eventos">
                         <li v-for="evento in resultadoEventos.dados" :key="evento.id">
-                            <article class="evento-card">
-                                <p>
-                                    Início:
-                                    <time v-if="formatarDataHoraEvento(evento.dataHoraInicio)"
-                                        :datetime="evento.dataHoraInicio">
-                                        {{ formatarDataHoraEvento(evento.dataHoraInicio) }}
-                                    </time>
-                                    <span v-else>Data e horário de início não informado.</span>
-                                </p>
-
-                                <p>
-                                    Término:
-                                    <time v-if="formatarDataHoraEvento(evento.dataHoraFim)" :datetime="evento.dataHoraFim">
-                                        {{ formatarDataHoraEvento(evento.dataHoraFim) }}
-                                    </time>
-                                    <span v-else>Horário de término não informado.</span>
-                                </p>
-                                <h3>
-                                    <RouterLink :to="{
-                                        name: 'EventoDetalhe',
-                                        params: { id: evento.id },
-                                        query: route.query
-                                    }">
-                                        {{ obterTituloEvento(evento) }}
-                                    </RouterLink>
-                                </h3>
-
-                                <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-                                <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
-                            </article>
+                            <EventoAgendaCard :evento="evento" :consulta="route.consulta" />
                         </li>
                     </ul>
 
@@ -118,7 +89,6 @@
                 </template>
             </section>
         </div>
-
     </div>
 </template>
 
@@ -127,10 +97,11 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { RouterLink, useRouter, useRoute, isNavigationFailure, NavigationFailureType } from 'vue-router';
 
 import { listarSituacoesEvento, listarEventos } from '@/services/camara';
-import { validarPeriodo, criarPeriodoInicial, formatarDataHoraEvento } from '@/utils/datas';
-import { obterTituloEvento } from '@/utils/eventos';
+import { validarPeriodo, criarPeriodoInicial } from '@/utils/datas';
 import { obterPaginaNosLinks } from '@/utils/paginacao';
 import { criarQueryAgenda, readQueryAgenda } from '@/utils/consultaAgenda';
+
+import EventoAgendaCard from '@/components/EventoAgendaCard.vue';
 
 const router = useRouter();
 const route = useRoute();
@@ -388,21 +359,6 @@ carregarSituacoes();
     gap: var(--space-16);
 }
 
-.lista-eventos .evento-card {
-    display: grid;
-    grid-template-columns: 1fr;
-    background-color: var(--color-white);
-    padding: var(--space-20);
-    border: 1px solid var(--color-gray);
-    border-radius: 8px;
-    gap: var(--space-12);
-}
-
-.lista-eventos .evento-card h3,
-.lista-eventos .evento-card p {
-    overflow-wrap: anywhere;
-    margin: 0;
-}
 
 /* Estilo paginacao */
 .paginacao {
