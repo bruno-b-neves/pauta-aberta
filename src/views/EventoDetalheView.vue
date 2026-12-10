@@ -52,7 +52,7 @@
         <span v-else>Horário de término não informado.</span>
       </p>      
       <p>{{ evento.descricaoTipo || 'Tipo não informado' }}</p>
-      <p>Situação: {{ evento.situacao || 'Não informada' }}</p>
+      <p>Situação: <SeloSituacao :nome="evento.situacao" /></p>
 
       <h2>Sobre o encontro</h2>
       <p class="descricao-evento">{{ descricaoCompleta }}</p>
@@ -110,6 +110,7 @@ import { obterEvento } from '@/services/camara';
 import { obterTituloEvento, obterLocalEvento } from '@/utils/eventos';
 import { formatarDataHoraEvento } from '@/utils/datas';
 
+import SeloSituacao from '@/components/SeloSituacao.vue';
 import { useEventosSalvos } from '@/composables/useEventosSalvos';
 
 const route = useRoute();

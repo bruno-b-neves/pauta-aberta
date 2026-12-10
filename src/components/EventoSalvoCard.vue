@@ -59,13 +59,14 @@ const formatarCaptura = valor => {
             <span v-else>Não informado.</span>
         </p>
         <p>
+            Situação na cópia:
+            <SeloSituacao :nome="salvo.situation" />
+        </p>
+        <p>
             Cópia salva em
             {{ formatarCaptura(salvo.capturedAt) }}
             — horário de Brasília.
         </p>
-
-        <SeloSituacao :nome="salvo.situation" />
-
         <button
             type="button"
             :aria-label="`Remover ${salvo.title} dos salvos`"

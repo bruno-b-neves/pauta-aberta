@@ -1,50 +1,48 @@
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+
+const props = defineProps({
     nome: {
         type: String,
-        required: true
+        default: '',
     },
-    situacaoClass: {
-        type: String,
-        required: true
-    }
+})
+
+const texto = computed(() => {
+    let nome = typeof props.nome === 'string'
+        ? props.nome.trim()
+        : '';
+
+    return nome || 'Não informada';
+});
+
+const cancelada = computed(() => {
+    texto.value.toLocaleLowerCase('pt-BR') === 'Cancelada';
 })
 </script>
 
 <template>
-    <p :class="nome == 'Cancelada' ? 'selo-situacao-cancelada' : 'selo-situacao'">
-        <span v-if="nome != ''" >
-            {{ nome }}
-        </span>
-        <span v-else >
-            Não informada
-        </span>
-    </p>
+    <span class="selo-situacao" :class="{ 'selo-situacao-cancelada': cancelada }">
+        {{ texto }}
+    </span>
 </template>
 
 <style scoped>
-.selo-situacao,
-.selo-situacao-cancelada {
+.selo-situacao {
     display: inline-flex;
     max-width: 100%;
-    flex-wrap: wrap;
-}
-
-.selo-situacao > span {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    overflow-wrap: anywhere;
     padding: var(--space-4) var(--space-8);
     border-radius: 4px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
     color: var(--color-secondary);
     background-color: var(--color-light);
+    
 }
 
-.selo-situacao-cancelada > span {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    padding: var(--space-4) var(--space-8);
-    border-radius: 4px;
+.selo-situacao-cancelada {
     color: var(--color-error);
     background-color: var(--color-error-light);
 }
