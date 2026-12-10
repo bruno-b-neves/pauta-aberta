@@ -14,14 +14,21 @@
                 <p v-else-if="mensagemErro" role="alert">
                     {{ mensagemErro }}
 
-                    <button @click="carregarSituacoes">Tentar novamente</button>
+                    <button
+                        v-if="erroEventos"
+                        type="button"
+                        :disabled="aguardandoEventos || buscandoEventos"
+                        @click="restoreConsultaDaUrl(route.query)"
+                    >
+                        Tentar novamente
+                    </button>
                 </p>
                 <p v-else-if="situacoes.length === 0" role="status">
                     Nenhuma situação disponível.
                 </p>
 
                 <p v-if="erroUrl" role="alert">
-                    restoreConsultaDaUrl(route.query)
+                    {{ erroUrl }}
                 </p>
 
                 <form @submit.prevent="aplicarFiltros" class="form-filtros">
@@ -147,40 +154,41 @@ const carregarSituacoes = () => {
         .finally(() => {
             carregando.value = false;
         })
-};
+    };
 
-const consultarEventos = async (filtros, pagina) => {
-    const consultaAtual = ++numeroConsulta;
+    const consultarEventos = async (filtros, pagina) => {
+        const consultaAtual = ++numeroConsulta;
 
-    controladorConsulta?.abort();
+        controladorConsulta?.abort();
 
-    const controlador = new AbortController();
-    controladorConsulta = controlador;
+        const controlador = new AbortController();
+        controladorConsulta = controlador;
 
-    buscandoEventos.value = true;
-    erroEventos.value = '';
+        buscandoEventos.value = true;
+        erroEventos.value = '';
 
-    try {
-        const resultado = await listarEventos(
-            { ...filtros, pagina },
-            { signal: controlador.signal }
-        );
+        if (aguardandoEventos.value) return;
 
-        if (consultaAtual !== numeroConsulta) return;
+        try {
+            const resultado = await listarEventos(
+                { ...filtros, pagina },
+                { signal: controlador.signal }
+            );
 
-        resultadoEventos.value = resultado;
-        paginaAtual.value = pagina;
-        filtrosAplicados.value = { ...filtros };
+            if (consultaAtual !== numeroConsulta) return;
 
-    } catch (erro) {
-        if (erro?.name === 'AbortError') return;
-        if (consultaAtual === numeroConsulta) {
-            console.error('Falha ao consultar eventos:', erro);
+            resultadoEventos.value = resultado;
+            paginaAtual.value = pagina;
+            filtrosAplicados.value = { ...filtros };
 
-            erroEventos.value = erro?.name === 'TimeoutError'
-                ? 'A consulta demorou mais que o esperado. Tente novamente.'
-                : 'Não foi possível atualizar os eventos. Tente novamente.';
-        }
+        } catch (erro) {
+        if (
+            erro?.name === 'AbortError' ||
+            consultaAtual !== numeroConsulta
+        ) return;
+
+        console.error('Falha ao consultar eventos:', erro);
+
         if (erro.status === 429) {
             aguardandoEventos.value = true;
             erroEventos.value =
@@ -195,6 +203,10 @@ const consultarEventos = async (filtros, pagina) => {
 
             return;
         }
+
+        erroEventos.value = erro?.name === 'TimeoutError'
+            ? 'A consulta demorou mais que o esperado. Tente novamente.'
+            : 'Não foi possível atualizar os eventos. Tente novamente.';
     } finally {
         if (consultaAtual === numeroConsulta) {
             buscandoEventos.value = false;
@@ -204,6 +216,8 @@ const consultarEventos = async (filtros, pagina) => {
 }
 
 const restoreConsultaDaUrl = async (query) => {
+if (aguardandoEventos.value) return;
+
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
@@ -260,6 +274,8 @@ const aplicarFiltros = async () => {
 
     if (erroPeriodo.value) return;
 
+    if (aguardandoEventos.value) return;
+
     await navigateForConsulta({
         dataInicio: dataInicio.value,
         dataFim: dataFim.value,
@@ -269,6 +285,7 @@ const aplicarFiltros = async () => {
 
 const mudarPagina = async (pagina) => {
     if (buscandoEventos.value || !filtrosAplicados.value || !Number.isSafeInteger(pagina) || pagina < 1) return;
+    if (aguardandoEventos.value) return;
     await navigateForConsulta(filtrosAplicados.value, pagina)
 };
 
@@ -292,7 +309,6 @@ onBeforeUnmount(() => {
     numeroConsulta++;
     controladorConsulta?.abort();
     controladorConsulta = null;
-    clearTimeout(temporizadorEsperaEventos);
 });
 
 carregarSituacoes();
